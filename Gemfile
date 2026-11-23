@@ -2,7 +2,7 @@
 source 'https://rubygems.org'
 
 ruby file: '.ruby-version'
-gem 'rails', '~> 6.1.0'
+gem 'rails', '~> 6.1'
 
 # Temporary fix until Rails >= 7.0.1:
 gem 'net-smtp'
@@ -35,8 +35,11 @@ gem 'jbuilder', '~> 2.0'
 gem 'bcrypt', '~> 3.1.7'
 
 group :development, :test do
-  # Call 'byebug' anywhere in the code to stop execution and get a debugger console
+  # TODO: rm when feasible
   gem 'byebug'
+  # TODO: add when feasible
+  # gem 'rubocop', '~> 1.92'
+  # gem 'rubocop-rails', '~> 1.92'
 end
 
 group :development do
