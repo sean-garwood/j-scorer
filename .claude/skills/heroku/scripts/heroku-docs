@@ -1,0 +1,95 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Save Heroku Dev Center articles as markdown: a curated list of slugs
+# relevant to j-scorer, plus any sitemap slugs matching -k.
+# HACK: system-level dependency: pandoc
+
+require 'net/http'
+require 'open3'
+require 'optparse'
+
+SLUGS = %w[
+  releases git pipelines managing-buildpacks maintenance-mode
+  heroku-postgres-backups heroku-postgres-data-safety-and-continuous-protection
+  ruby-memory-use tuning-glibc-memory-behavior error-codes
+  ruby-support-reference sendgrid
+  dyno-tiers eco-dyno-hours heroku-postgres-plans usage-and-billing
+  heroku-postgres-version-support app-json-schema provisioning-heroku-postgres
+].freeze
+
+opts = {
+  sitemap: File.expand_path('../references/sitemap.xml', __dir__),
+  out: File.expand_path('../references', __dir__),
+  keywords: [], delay: 1.0, list: false, force: false
+}
+
+OptionParser.new do |o|
+  o.banner = 'usage: bin/heroku-docs [options]'
+  o.on('-s', '--sitemap FILE', 'sitemap.xml to read') { |v| opts[:sitemap] = v }
+  o.on('-o', '--out DIR', 'where to write .md files') { |v| opts[:out] = v }
+  o.on('-k', '--keywords A,B', Array, 'also fetch slugs containing these') do |v|
+    opts[:keywords] = v
+  end
+  o.on('-d', '--delay SECS', Float, 'pause between requests') do |v|
+    opts[:delay] = v
+  end
+  o.on('-l', '--list', 'print matching URLs, fetch nothing') do
+    opts[:list] = true
+  end
+  o.on('-f', '--force', 'refetch files that already exist') do
+    opts[:force] = true
+  end
+end.parse!
+
+def wanted?(slug, keywords)
+  SLUGS.include?(slug) || keywords.any? { |k| slug.include?(k) }
+end
+
+def article_urls(sitemap, keywords)
+  File.read(sitemap)
+      .scan(%r{<loc>(https://devcenter\.heroku\.com/articles/[^<]+)</loc>})
+      .flatten
+      .select { |u| wanted?(File.basename(u), keywords) }
+      .uniq.sort
+end
+
+def get(url)
+  res = Net::HTTP.get_response(URI(url))
+  return res.body if res.is_a?(Net::HTTPSuccess)
+
+  warn "heroku-docs: #{url}: HTTP #{res.code}"
+  nil
+end
+
+# Dev Center wraps the article in <article>; without it, keep the whole page.
+def article_html(html)
+  html[%r{<article\b.*</article>}m] || html
+end
+
+def to_markdown(html)
+  md, err, st = Open3.capture3('pandoc', '-f', 'html', '-t', 'gfm',
+                               '--wrap=none', stdin_data: html)
+  abort "heroku-docs: pandoc: #{err}" unless st.success?
+  md
+end
+
+abort "heroku-docs: no sitemap at #{opts[:sitemap]}" unless File.file?(opts[:sitemap])
+
+urls = article_urls(opts[:sitemap], opts[:keywords])
+if opts[:list]
+  puts urls
+  warn "#{urls.size} articles"
+  exit
+end
+
+Dir.mkdir(opts[:out]) unless Dir.exist?(opts[:out])
+urls.each_with_index do |url, i|
+  path = File.join(opts[:out], "#{File.basename(url)}.md")
+  next if File.exist?(path) && !opts[:force]
+
+  html = get(url) or next
+  File.write(path, "Source: #{url}\n\n#{to_markdown(article_html(html))}")
+  warn "[#{i + 1}/#{urls.size}] #{path}"
+  sleep opts[:delay]
+end
