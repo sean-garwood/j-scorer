@@ -13,10 +13,12 @@ They should be updated alongside what they name--you should just do so when the
 bump happens.
 
 ## Stack
-- Ruby 3.1.2 (`.ruby-version`, rbenv).
-- Rails 6.1.6.1, Postgres (`pg` 1.4.3), Puma 5.6.4, Minitest.
-- Assets: sprockets 3.7.2, sass-rails 5.1.0, uglifier, jquery-rails. No webpacker.
-- Psych isn't in the lockfile, so the bundle uses Ruby 3.1.2's built-in Psych 4.
+- Ruby 3.3.14 (`.ruby-version`, rbenv; `Gemfile` reads it).
+  - Production still runs Ruby 3.1.2 / Rails 6.1.6.1 until `dev` is deployed.
+- Rails 6.1.7.10, Postgres 17 (`pg` 1.4.3), Puma 5.6.4, Minitest, Bundler 2.6.9.
+- Loads only the railties it uses (`config/application.rb`): no Active Storage, Action Cable, Action Mailbox, or Action Text.
+- Assets: sprockets 3.7.5, sass-rails 5.1.0, uglifier, jquery-rails. No webpacker.
+- Psych isn't in the lockfile, so the bundle uses Ruby 3.3.14's built-in Psych 5.
   - `ruby` outside the bundle loads a newer installed Psych; check versions with `bundle exec`.
 
 ## Gotchas
