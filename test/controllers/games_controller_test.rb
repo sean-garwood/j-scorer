@@ -185,7 +185,7 @@ class GamesControllerTest < ActionController::TestCase
     assert_equal -4, this_game.round_one_score
     assert this_game.rerun
     refute this_game.date_played.nil?
-    assert_operator this_game.date_played, :<, DateTime.new(1, 1, 1, 0, 0, 0)
+    assert_operator this_game.date_played, :<, Time.utc(1, 1, 1)
 
     assert_difference 'Game.count', 1 do
       post :save,
@@ -201,7 +201,7 @@ class GamesControllerTest < ActionController::TestCase
     assert_equal 5, this_game.round_two_score
     assert this_game.rerun
     refute this_game.date_played.nil?
-    assert_operator this_game.date_played, :<, DateTime.new(1, 1, 1, 0, 0, 0)
+    assert_operator this_game.date_played, :<, Time.utc(1, 1, 1)
 
     previous_game = @user.games.find_by(game_id: '1017-09-17')
     assert_equal(-4, previous_game.round_one_score)
