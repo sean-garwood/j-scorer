@@ -56,9 +56,12 @@ group :test do
 end
 
 gem 'puma'
+
+gem "rack-attack", "~> 6.8"
 # By default, this will create a 15-second timeout.
 # On j-scorer.com, it is set to 25 seconds via an environment variable
 gem 'rack-timeout'
+
 
 # Use Bootstrap to make things look prettier
 gem 'bootstrap-sass', '~> 3.4.1'
