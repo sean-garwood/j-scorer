@@ -2,7 +2,7 @@ class User < ApplicationRecord
   has_many :games, dependent: :destroy
   has_many :topics, dependent: :destroy
   has_many :sixths, through: :games
-  enum rerun_status: { all: 0, first: 1, rerun: 2 }, _prefix: true
+  enum :rerun_status, { all: 0, first: 1, rerun: 2 }, prefix: true
 
   accepts_nested_attributes_for :games
 

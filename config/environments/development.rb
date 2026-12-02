@@ -62,5 +62,5 @@ Rails.application.configure do
 
   # Allow rails s to serve to anywhere on the local network.
   # ( To enable, you might need to use: rails s -b 0.0.0.0 )
-  config.web_console.whitelisted_ips = '192.168.0.0/16'
+  config.web_console.allowed_ips = '192.168.0.0/16'
 end

@@ -2,7 +2,7 @@
 source 'https://rubygems.org'
 
 ruby file: '.ruby-version'
-gem 'rails', '~> 7.1'
+gem 'rails', '~> 7.2'
 
 # Temporary fix until Rails >= 7.0.1:
 gem 'net-smtp'#, require: false (better safe than sorry)
@@ -50,7 +50,7 @@ group :development do
 end
 
 group :test do
-  gem 'minitest-rails', '~> 7.1'
+  gem 'minitest-rails', '~> 7.2'
   # The assigns and assert_template methods have been moved here
   gem 'rails-controller-testing'
 end
@@ -73,7 +73,7 @@ gem 'momentjs-rails', '>= 2.9.0'
 
 # Allow for dynamic default values, like setting show_date and date_played
 # to the date/time the game is created.
-gem 'default_value_for', '~> 3.5'
+gem 'default_value_for', '~> 4.0'
 
 # Allow for convenient(-ish) customization of the data displayed
 # by "render :json".
