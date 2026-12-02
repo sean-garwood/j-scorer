@@ -175,7 +175,7 @@ GEM
       prettyprint
     prettyprint (0.2.1)
     prism (2.1.0-x86_64-linux-gnu)
-    puma (5.6.4)
+    puma (8.1.4)
       nio4r (~> 2.0)
     racc (1.8.1)
     rack (2.2.26)
@@ -304,7 +304,7 @@ DEPENDENCIES
   net-smtp
   pagy (~> 4.11)
   pg (~> 1.4)
-  puma
+  puma (~> 8.1)
   rack-attack (~> 6.8)
   rack-timeout
   rails (~> 7.1)
