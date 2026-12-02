@@ -80,7 +80,7 @@ class User < ApplicationRecord
   end
 
   def self.filter_sql(filters, table_prefix = 'g.')
-    FilterSQLGenerator.new(filters, table_prefix).sql
+    FilterSqlGenerator.new(filters, table_prefix).sql
   end
 
   # rubocop:disable MemoizedInstanceVariableName

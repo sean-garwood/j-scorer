@@ -1,4 +1,4 @@
-class FilterSQLGenerator
+class FilterSqlGenerator
   attr_reader :sql
 
   def initialize(filters, table_prefix)

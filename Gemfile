@@ -2,10 +2,10 @@
 source 'https://rubygems.org'
 
 ruby file: '.ruby-version'
-gem 'rails', '~> 6.1'
+gem 'rails', '~> 7.1'
 
 # Temporary fix until Rails >= 7.0.1:
-gem 'net-smtp'
+gem 'net-smtp'#, require: false (better safe than sorry)
 gem 'net-imap'
 gem 'net-pop'
 
@@ -35,8 +35,6 @@ gem 'jbuilder', '~> 2.0'
 gem 'bcrypt', '~> 3.1.7'
 
 group :development, :test do
-  # TODO: rm when feasible
-  gem 'byebug'
   # TODO: add when feasible
   # gem 'rubocop', '~> 1.92'
   # gem 'rubocop-rails', '~> 1.92'
@@ -45,23 +43,14 @@ end
 group :development do
   # Access an IRB console on exception pages or by using <%= console %> in views
   gem 'web-console'
+  gem 'spring' # app preload
 
-  # Spring speeds up development by keeping your application running in the background. Read more: https://github.com/rails/spring
-  gem 'spring'
-
-  # required for update task to Rails 6.0
+  # TODO: check if needed: required for update task to Rails 6.0
   gem 'listen'
 end
 
 group :test do
-  # Make test results appropriately colorful
-  gem 'minitest-reporters'
-  # Filter dependency info from backtraces
-  gem 'mini_backtrace'
-  # Make Travis CI happy
-  gem 'rake'
-  gem 'rubocop', require: false
-
+  gem 'minitest-rails', '~> 7.1'
   # The assigns and assert_template methods have been moved here
   gem 'rails-controller-testing'
 end
@@ -81,7 +70,7 @@ gem 'momentjs-rails', '>= 2.9.0'
 
 # Allow for dynamic default values, like setting show_date and date_played
 # to the date/time the game is created.
-gem 'default_value_for', '~> 3.4.0'
+gem 'default_value_for', '~> 3.5'
 
 # Allow for convenient(-ish) customization of the data displayed
 # by "render :json".

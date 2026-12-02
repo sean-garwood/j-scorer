@@ -29,7 +29,7 @@ two:
 most_recent:
   user: dave
   show_date: 2005-05-25
-  date_played: <%= 7.days.from_now %>
+  date_played: <%= 7.days.from_now.to_fs(:db) %>
   round_one_score: 0
   round_two_score: 0
   final_result: 0
@@ -56,7 +56,7 @@ victoria:
 steve:
   user: steve
   show_date: 1964-03-30
-  date_played: <%= 3.years.ago %>
+  date_played: <%= 3.years.ago.to_fs(:db) %>
   round_one_score: 0
   round_two_score: 0
   final_result: 0

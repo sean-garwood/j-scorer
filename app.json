@@ -2,7 +2,7 @@
   "name": "j-scorer",
   "stack": "heroku-22",
   "scripts": {
-    "postdeploy": "bundle exec rails db:structure:load db:seed"
+    "postdeploy": "bundle exec rails db:schema:load db:seed"
   },
   "env": {
     "LANG": {
@@ -42,13 +42,10 @@
   ],
   "buildpacks": [
     {
-      "url": "https://github.com/heroku/heroku-buildpack-activestorage-preview"
+      "url": "heroku/ruby"
     },
     {
       "url": "https://github.com/heroku/heroku-buildpack-locale"
-    },
-    {
-      "url": "heroku/ruby"
     }
   ]
 }
