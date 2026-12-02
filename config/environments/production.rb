@@ -47,8 +47,8 @@ Rails.application.configure do
   # Prepend all log lines with the following tags.
   config.log_tags = [ :request_id ]
 
-  # Use a different cache store in production.
-  # config.cache_store = :mem_cache_store
+  # Default; explicitly declared for Rack::Attack
+  config.cache_store = :file_store, Rails.root.join("tmp/cache")
 
   # WARNING: This in an in-process adapter, and the queue will be emptied on
   #          each restart. Since it's only used for backup and restore (two
