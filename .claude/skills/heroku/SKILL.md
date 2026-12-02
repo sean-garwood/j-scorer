@@ -31,9 +31,7 @@ curl -sL https://devcenter.heroku.com/sitemap.xml \
 ## j-scorer specifics
 
 App names, plans, dynos, current state and the runbook live in `.deploy.md`
-at the repo root (git-excluded). Read it before advising on a deploy. The
-user runs every `heroku` command; Claude's are denied, so hand over the
-command instead.
+at the repo root (git-excluded). Read it before advising on a deploy.
 
 ## Deploying (`git.md`, `pipelines.md`)
 

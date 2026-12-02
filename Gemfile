@@ -55,7 +55,7 @@ group :test do
   gem 'rails-controller-testing'
 end
 
-gem 'puma'
+gem 'puma', '~> 8.1'
 
 gem "rack-attack", "~> 6.8"
 # By default, this will create a 15-second timeout.
