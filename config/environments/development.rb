@@ -59,8 +59,4 @@ Rails.application.configure do
   # Use an evented file watcher to asynchronously detect changes in source code,
   # routes, locales, etc. This feature depends on the listen gem.
   config.file_watcher = ActiveSupport::EventedFileUpdateChecker
-
-  # Allow rails s to serve to anywhere on the local network.
-  # ( To enable, you might need to use: rails s -b 0.0.0.0 )
-  config.web_console.whitelisted_ips = '192.168.0.0/16'
 end
