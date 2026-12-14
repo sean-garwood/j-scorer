@@ -10,15 +10,19 @@ class BackupsController < ApplicationController
   end
 
   def status
+    head :not_found and return unless job_id?(params[:backup_id])
+
     job_status = ActiveJob::Status.get(params[:backup_id])
     logger.info { "About to return backup job status: #{job_status}" }
     render json: job_status
   end
 
   def download
+    path = CreateBackupJob.path_for(current_user, params[:backup_id])
+    head :not_found and return unless path && File.file?(path)
+
     timestamp = Time.zone.now.strftime('%Y%m%d%H%M%S')
-    server_filename = "/tmp/#{params[:backup_id]}"
-    send_file server_filename,
+    send_file path,
               filename: "backup#{timestamp}.jscor",
               type: 'application/octet-stream'
   end
@@ -33,8 +37,16 @@ class BackupsController < ApplicationController
   end
 
   def restore_progress
+    head :not_found and return unless job_id?(params[:restore_id])
+
     job_status = ActiveJob::Status.get(params[:restore_id])
     logger.info { "About to return restore job status: #{job_status}" }
     render json: job_status
+  end
+
+  private
+
+  def job_id?(id)
+    id.is_a?(String) && CreateBackupJob::JOB_ID_FORMAT.match?(id)
   end
 end
