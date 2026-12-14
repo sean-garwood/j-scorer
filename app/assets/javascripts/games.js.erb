@@ -789,6 +789,11 @@ $( ".games-game" ).ready( function() {
              "means that a new version of the J! Scorer is in the process of " +
              "going live. This rarely lasts more than a minute or two. " +
              "Please try again shortly." );
+    } else if ( data.status === 429 ) {
+      // 429: Too Many Requests comes from Rack::Attack
+      // plain-text body. Must precede JSON.parse.
+      alert( "You're saving too quickly. Your game has not been saved.\n\n" +
+             "Please wait about 30 seconds and try again." );
     } else {
       var errors = JSON.parse( data.responseText );
       if ( errors["sixths.board_position"] &&

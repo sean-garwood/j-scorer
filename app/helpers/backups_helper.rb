@@ -1,6 +1,9 @@
 module BackupsHelper
   include ERB::Util
 
+  # Largest real account at time of writing: 5,518 games.
+  MAX_RESTORE_GAMES = 7_500
+
   def parse_file(file)
     return nil if file.nil?
     verified_backup_input(JSON.parse(file.read, symbolize_names: true))
@@ -13,7 +16,7 @@ module BackupsHelper
   def verified_backup_input(i)
     return nil unless i.is_a?(Hash)
     games = i[:games_attributes]
-    return nil unless games.is_a?(Array)
+    return nil unless games.is_a?(Array) && games.length <= MAX_RESTORE_GAMES
     games.each { |game| return nil unless validate_game(game) }
     games
   end

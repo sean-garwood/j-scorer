@@ -29,6 +29,27 @@ class RackAttackTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test 'second save within 30 seconds is throttled' do
+    post '/save'
+    assert_not_equal 429, response.status
+    post '/save'
+    assert_response :too_many_requests
+  end
+
+  test 'throttling save does not affect other paths' do
+    post '/save'
+    post '/save'
+    get root_path
+    assert_response :success
+  end
+
+  test 'second restore within 30 minutes is throttled' do
+    post '/restore'
+    assert_not_equal 429, response.status
+    post '/restore'
+    assert_response :too_many_requests
+  end
+
   test 'normal pages are not blocked' do
     get root_path
     assert_response :success

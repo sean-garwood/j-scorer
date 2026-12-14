@@ -23,4 +23,18 @@ class Rack::Attack
       PROBE_PATHS.match?(req.path)
     end
   end
+
+  # One game save per 30 seconds per user (falls back to IP when not in a session).
+  throttle("save/user", limit: 1, period: 30.seconds) do |req|
+    if req.post? && req.path == "/save"
+      req.session[:user_id] || req.ip
+    end
+  end
+
+  # Restore creates one game per entry in the uploaded file.
+  throttle("restore/user", limit: 1, period: 30.minutes) do |req|
+    if req.post? && req.path == "/restore"
+      req.session[:user_id] || req.ip
+    end
+  end
 end
