@@ -37,14 +37,12 @@ at the repo root (git-excluded). Read it before advising on a deploy.
 
 - The remote picks the app; the branch picks whether it builds. Each app has
   its own git repo (`https://git.heroku.com/<app>.git`) with its own
-  `master`. `git push staging dev:master` deploys staging only.
-- `bin/deploy` (`git push heroku master`) assumes a remote named `heroku`,
-  which `heroku git:remote` creates by default. This clone has none.
+  `master`.
 - Heroku builds only pushes to the remote's `main` or `master`. Push other
-  branches with `git push <remote> dev:master`; pushing to another remote
+  branches with `git push <remote> <refspec>`; pushing to another remote
   branch does nothing.
 - A failed build creates no release; the running app is untouched.
-- "Promote" copies staging's built slug to all production apps, without
+- Don't use promote: "Promote" copies staging's built slug to all production apps, without
   rebuilding. If staging is stale, promoting ships old code. Push to each app
   instead.
 
