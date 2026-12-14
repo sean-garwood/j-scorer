@@ -47,4 +47,20 @@ class BackupsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_template 'backups/restore'
   end
+
+  test 'restore should fail when file has too many games' do
+    log_in_here(@user)
+    game = JSON.parse(@backup_file.read)['games_attributes'].first
+    games = Array.new(BackupsHelper::MAX_RESTORE_GAMES + 1) { game }
+    file = Tempfile.new(['too_big', '.jscor'])
+    file.write({ games_attributes: games }.to_json)
+    file.rewind
+    upload = Rack::Test::UploadedFile.new(file.path, 'application/octet-stream')
+    assert_no_enqueued_jobs do
+      post '/restore', xhr: true, params: { backup_file: upload }
+    end
+    assert_template 'backups/failed_restore'
+  ensure
+    file&.close!
+  end
 end
