@@ -7,7 +7,7 @@
 #
 # Ban lists are 1:1 with containers (dynos).
 class Rack::Attack
-  # App uses rails default caching at time of addition (stored in tmp/cache, gone on teardown)
+  # HACK: cache=tmp/cache, gone on teardown
   # If another caching service is added, declare the dependency here, e.g.:
   # Rack::Attack.cache.store = ActiveSupport::Cache::RedisCacheStore.new(url: ENV["REDIS_URL"])
 

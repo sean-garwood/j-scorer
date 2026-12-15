@@ -9,8 +9,7 @@ when_to_use: >
 ---
 
 Re-check these against `Gemfile.lock` and `config/` before relying on them; they go stale on every bump.
-They should be updated alongside what they name--you should just do so when the
-bump happens.
+Agent: update this when stale.
 
 ## Stack
 - @Gemfile

@@ -10,8 +10,10 @@ class BackupsController < ApplicationController
   end
 
   def status
+    # TODO: check owner
     head :not_found and return unless job_id?(params[:backup_id])
 
+    # TODO: SolidCache
     job_status = ActiveJob::Status.get(params[:backup_id])
     logger.info { "About to return backup job status: #{job_status}" }
     render json: job_status
@@ -37,8 +39,10 @@ class BackupsController < ApplicationController
   end
 
   def restore_progress
+    # TODO: check owner
     head :not_found and return unless job_id?(params[:restore_id])
 
+    # TODO: SolidCache
     job_status = ActiveJob::Status.get(params[:restore_id])
     logger.info { "About to return restore job status: #{job_status}" }
     render json: job_status

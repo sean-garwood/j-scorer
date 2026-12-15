@@ -1,7 +1,6 @@
 require_relative 'boot'
 
-# Only the frameworks the app uses. Active Storage, Action Cable,
-# Action Mailbox and Action Text are left out to shrink the attack surface.
+# Active Storage, Action Cable, Action Mailbox and Action Text are unused.
 require 'rails'
 require 'active_model/railtie'
 require 'active_job/railtie'
