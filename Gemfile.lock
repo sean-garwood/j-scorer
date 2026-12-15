@@ -97,6 +97,9 @@ GEM
     brakeman (8.1.1)
       racc
     builder (3.3.0)
+    bundler-audit (0.9.3)
+      bundler (>= 1.2.0)
+      thor (~> 1.0)
     case_transform (0.2)
       activesupport
     cgi (0.5.2)
@@ -289,6 +292,7 @@ DEPENDENCIES
   bootstrap-sass (~> 3.4.1)
   bootstrap3-datetimepicker-rails (= 4.17.37)
   brakeman (~> 8.1)
+  bundler-audit (>= 0.9.3)
   default_value_for (~> 4.0)
   jbuilder (~> 2.0)
   jquery-rails
