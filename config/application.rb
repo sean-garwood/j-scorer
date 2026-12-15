@@ -1,7 +1,6 @@
 require_relative 'boot'
 
-# Only the frameworks the app uses. Active Storage, Action Cable,
-# Action Mailbox and Action Text are left out to shrink the attack surface.
+# Active Storage, Action Cable, Action Mailbox and Action Text are unused.
 require 'rails'
 require 'active_model/railtie'
 require 'active_job/railtie'
@@ -18,8 +17,8 @@ Bundler.require(*Rails.groups)
 
 module JScorer
   class Application < Rails::Application
-    # Initialize configuration defaults for originally generated Rails version.
-    config.load_defaults 5.2
+    # Initialize configuration defaults for inherited Rails version.
+    config.load_defaults 6.1
 
     # Rails 7.1 deprecates 6.1; 7.0 is the lowest supported format.
     config.active_support.cache_format_version = 7.0

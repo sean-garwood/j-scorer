@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 #
 # Minimal Fail2Ban implementation based on what I have seen in the production logs.
 #
@@ -7,7 +8,7 @@
 #
 # Ban lists are 1:1 with containers (dynos).
 class Rack::Attack
-  # App uses rails default caching at time of addition (stored in tmp/cache, gone on teardown)
+  # HACK: cache=tmp/cache, gone on teardown
   # If another caching service is added, declare the dependency here, e.g.:
   # Rack::Attack.cache.store = ActiveSupport::Cache::RedisCacheStore.new(url: ENV["REDIS_URL"])
 
@@ -18,23 +19,27 @@ class Rack::Attack
     /\.git
   }xi
 
-  blocklist("Non-rails, wordpress, secrets") do |req|
+  blocklist('Non-rails, wordpress, secrets') do |req|
     Rack::Attack::Fail2Ban.filter("probe:#{req.ip}", maxretry: 1, findtime: 10.minutes, bantime: 1.hour) do
       PROBE_PATHS.match?(req.path)
     end
   end
 
   # One game save per 30 seconds per user (falls back to IP when not in a session).
-  throttle("save/user", limit: 1, period: 30.seconds) do |req|
-    if req.post? && req.path == "/save"
-      req.session[:user_id] || req.ip
-    end
+  throttle('save/user', limit: 1, period: 30.seconds) do |req|
+    req.session[:user_id] || req.ip if req.post? && req.path == '/save'
   end
 
   # Restore creates one game per entry in the uploaded file.
-  throttle("restore/user", limit: 1, period: 30.minutes) do |req|
-    if req.post? && req.path == "/restore"
-      req.session[:user_id] || req.ip
-    end
+  throttle('restore/user', limit: 1, period: 30.minutes) do |req|
+    req.session[:user_id] || req.ip if req.post? && req.path == '/restore'
+  end
+
+  # Job status endpoints are polled once a second; exempt so long jobs don't lock users out.
+  JOB_STATUS_PATH = %r{\A/(backup|restore)/[^/]+\z}
+
+  # The last spike was ~1.1k requests in ~2 minutes.
+  throttle('req/ip', limit: 100, period: 5.minutes) do |req|
+    req.ip unless req.get? && JOB_STATUS_PATH.match?(req.path)
   end
 end

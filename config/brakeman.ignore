@@ -1,0 +1,28 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "File Access",
+      "warning_code": 16,
+      "fingerprint": "5f2f4b2845d76e19a47eb7d6a755ac71c6d2667fa8dfe08b8ec777fa4330e45e",
+      "check_name": "SendFile",
+      "message": "Parameter value used in file name",
+      "file": "app/controllers/backups_controller.rb",
+      "line": 25,
+      "link": "https://brakemanscanner.org/docs/warning_types/file_access/",
+      "code": "send_file(CreateBackupJob.path_for(current_user, params[:backup_id]), :filename => (\"backup#{Time.zone.now.strftime(\"%Y%m%d%H%M%S\")}.jscor\"), :type => \"application/octet-stream\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "BackupsController",
+        "method": "download"
+      },
+      "user_input": "params[:backup_id]",
+      "confidence": "Weak",
+      "cwe_id": [
+        22
+      ],
+      "note": "path comes from `CreateBackupJob.path_for`."
+    }
+  ],
+  "brakeman_version": "8.1.1"
+}

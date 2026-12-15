@@ -48,6 +48,7 @@ Rails.application.configure do
   config.log_tags = [ :request_id ]
 
   # Default; explicitly declared for Rack::Attack
+  # TODO: SolidCache in Rails 8
   config.cache_store = :file_store, Rails.root.join("tmp/cache")
 
   # WARNING: This in an in-process adapter, and the queue will be emptied on
