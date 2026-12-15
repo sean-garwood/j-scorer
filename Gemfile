@@ -43,7 +43,6 @@ end
 group :development do
   gem 'bundler-audit', '>= 0.9.3'
   # Access an IRB console on exception pages or by using <%= console %> in views
-  gem 'spring' # app preload
   gem 'web-console'
 
   # TODO: check if needed: required for update task to Rails 6.0
