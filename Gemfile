@@ -85,3 +85,5 @@ gem 'pagy', '~> 4.11'
 gem 'activejob-status', '~> 0.1.6'
 gem 'remotipart', '~> 1.4.4'
 # rubocop:enable FileName
+
+gem "brakeman", "~> 8.1", group: :development

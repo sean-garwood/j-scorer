@@ -20,8 +20,7 @@ bump happens.
   - `ruby` outside the bundle loads a newer installed Psych; check versions with `bundle exec`.
 
 ## Gotchas
-- `config.load_defaults 5.2` on Rails 6.1, and no `config.autoloader` set, so the app uses the classic autoloader, not Zeitwerk.
-  - Run `bin/rails zeitwerk:check` before switching autoloaders; classic is removed in Rails 7.
+- `config.load_defaults 5.2` on Rails 7.2
   - Non-standard autoload dirs: `app/stats`, `app/serializers`, `app/validators`.
 - `config/database.yml` uses YAML aliases (`<<: *default`), which Psych 4 rejects unless Rails loads it with `aliases: true`.
 - Reloading uses `config.cache_classes`, not `enable_reloading`.
