@@ -13,7 +13,7 @@ class Rack::Attack
   # Rack::Attack.cache.store = ActiveSupport::Cache::RedisCacheStore.new(url: ENV["REDIS_URL"])
 
   PROBE_PATHS = %r{
-  \.(php|asp|aspx|jsp|cgi)\z |
+  \.(php|asp|aspx|jsp|cgi|zip|sql|tar|gz|tgz|bak|7z|rar)\z |
     /wp-                       |
     /\.env                     |
     /\.git

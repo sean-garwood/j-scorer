@@ -23,6 +23,20 @@ class RackAttackTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
+  test 'archive probe paths are blocked' do
+    %w[/backup.zip /db.sql /site.tar.gz /old.bak].each do |path|
+      Rack::Attack.cache.store.clear
+      get path
+      assert_response :forbidden, path
+    end
+  end
+
+  test 'archive probe bans the ip from normal pages' do
+    get '/backup.zip'
+    get root_path
+    assert_response :forbidden
+  end
+
   test 'a different ip is not banned' do
     get '/wp-login.php', headers: { 'REMOTE_ADDR' => '203.0.113.1' }
     get root_path, headers: { 'REMOTE_ADDR' => '203.0.113.2' }
