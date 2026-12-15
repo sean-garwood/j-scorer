@@ -19,3 +19,4 @@
 # Ignore environment file for Heroku Local.
 /.env
 .claude/skills/heroku/references/
+/public/assets
