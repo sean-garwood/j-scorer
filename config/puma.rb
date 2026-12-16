@@ -8,7 +8,6 @@
 workers ENV.fetch("WEB_CONCURRENCY") { 2 }
 
 # Boot the app before forking so workers share memory (copy-on-write).
-# Only takes effect when `workers` is greater than 0.
 preload_app!
 
 # The ideal number of threads per worker depends both on how much time the
