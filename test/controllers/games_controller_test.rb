@@ -68,6 +68,27 @@ class GamesControllerTest < ActionController::TestCase
     assert_redirected_to root_url
   end
 
+  test 'should redirect destroy back to a same-host referer' do
+    log_in_here(@user)
+    request.env['HTTP_REFERER'] = 'http://test.host/somewhere'
+    delete :destroy, params: { game_id: '1984-09-11' }
+    assert_redirected_to 'http://test.host/somewhere'
+  end
+
+  test 'should ignore an off-site referer on destroy' do
+    log_in_here(@user)
+    request.env['HTTP_REFERER'] = 'https://evil.example/phish'
+    delete :destroy, params: { game_id: '1984-09-11' }
+    assert_redirected_to stats_url
+  end
+
+  test 'should ignore an off-site referer when game to destroy is missing' do
+    log_in_here(@user)
+    request.env['HTTP_REFERER'] = 'https://evil.example/phish'
+    delete :destroy, params: { game_id: games(:steve).game_id }
+    assert_redirected_to root_url
+  end
+
   test 'should get json for valid game_id' do
     log_in_here(@user)
     get :json, params: { game_id: games(:victoria) }

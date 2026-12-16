@@ -14,7 +14,7 @@ class ApplicationController < ActionController::Base
        request.host.casecmp(ENV['PROPER_DOMAIN']) != 0
 
       proper_url = "https://#{ENV['PROPER_DOMAIN']}#{request.fullpath}"
-      redirect_to proper_url, status: :moved_permanently
+      redirect_to proper_url, status: :moved_permanently, allow_other_host: true
     end
   end
 
