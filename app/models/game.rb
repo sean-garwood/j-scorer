@@ -84,6 +84,7 @@ class Game < ApplicationRecord
   def set_game_id
     return if game_id
 
+    # :)
     0.upto(Float::INFINITY) do |num|
       g_id = (num.zero? ? show_date.to_fs : "#{show_date.to_fs}-#{num}")
       self.game_id = g_id and break if user.games.find_by(game_id: g_id).nil?
