@@ -7,7 +7,7 @@ gem 'rails', '~> 7.2'
 # Temporary fix until Rails >= 7.0.1:
 gem 'net-imap'
 gem 'net-pop'
-gem 'net-smtp' # , require: false (better safe than sorry)
+gem 'net-smtp'
 
 # Use postgresql as the database for Active Record
 gem 'pg', '~> 1.4'
