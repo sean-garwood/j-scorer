@@ -70,14 +70,14 @@ class RackAttackTest < ActionDispatch::IntegrationTest
   end
 
   test 'throttles rapid requests' do
-    100.times { get root_path }
+    20.times { get root_path }
     assert_response :success
     get root_path
     assert_response :too_many_requests
   end
 
   test 'job status polling is not throttled' do
-    101.times { get '/backup/some-job-id' }
+    21.times { get '/backup/some-job-id' }
     assert_not_equal 429, response.status
   end
 
