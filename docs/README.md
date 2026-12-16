@@ -1,5 +1,3 @@
-[![Build Status](https://travis-ci.org/steve-mcclellan/j-scorer.svg?branch=master)](https://travis-ci.org/steve-mcclellan/j-scorer)
-
 The J! Scorer is a web app that makes it easy for prospective _Jeopardy!_
 contestants to keep score along with the show, and track their training
 progress via a bunch of different stats.
@@ -7,7 +5,7 @@ progress via a bunch of different stats.
 It is up and running on the web at <https://j-scorer.com>. Instructions for
 users can be found [there][1], via the Help link.
 
-See a sample stats page (and laugh at my actual stats!) [here][2].
+See a sample stats page (and laugh at Steve's actual stats!) [here][2].
 
 ### Screenshots
 
@@ -46,18 +44,13 @@ _**A plea**: If there's anyone out there with an eye for design who's willing an
 able to help make the app look less ugly, without sacrificing usability, please
 get in touch. I will love you forever._
 
-Check out [the J! Scorer Main Project][3] to see what I'm working on and what
-I'm planning to get to soon. Send me an email at the address below if you'd
-like to beat me to something on that list. If you want to do something else
-entirely, fantastic!
-
 #### If you're an experienced open-source contributor
 
 You know the drill. Fork, branch, pull request, ???, profit!
 
 #### If you're new to this sort of thing
 
-* Check out [GitHub's documentation][4] for a good overview of the process.
+* Check out [GitHub's documentation][3] for a good overview of the process.
 * Get in touch with me at the address below. I love helping others do nifty
   stuff with code almost as much as I love doing it myself.
 
@@ -67,5 +60,4 @@ If you need any help, drop me a line at <steve@j-scorer.com>.
 
 [1]: https://j-scorer.com/help
 [2]: https://j-scorer.com/sample
-[3]: https://github.com/steve-mcclellan/j-scorer/projects/1
-[4]: https://guides.github.com/activities/contributing-to-open-source
+[3]: https://guides.github.com/activities/contributing-to-open-source

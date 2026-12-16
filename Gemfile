@@ -1,13 +1,13 @@
-# rubocop:disable FileName
+# rubocop:disable Naming/FileName
 source 'https://rubygems.org'
 
 ruby file: '.ruby-version'
 gem 'rails', '~> 7.2'
 
 # Temporary fix until Rails >= 7.0.1:
-gem 'net-smtp'#, require: false (better safe than sorry)
 gem 'net-imap'
 gem 'net-pop'
+gem 'net-smtp'
 
 # Use postgresql as the database for Active Record
 gem 'pg', '~> 1.4'
@@ -41,9 +41,9 @@ group :development, :test do
 end
 
 group :development do
+  gem 'bundler-audit', '>= 0.9.3'
   # Access an IRB console on exception pages or by using <%= console %> in views
   gem 'web-console'
-  gem 'spring' # app preload
 
   # TODO: check if needed: required for update task to Rails 6.0
   gem 'listen'
@@ -57,11 +57,10 @@ end
 
 gem 'puma', '~> 8.1'
 
-gem "rack-attack", "~> 6.8"
+gem 'rack-attack', '~> 6.8'
 # By default, this will create a 15-second timeout.
 # On j-scorer.com, it is set to 25 seconds via an environment variable
 gem 'rack-timeout'
-
 
 # Use Bootstrap to make things look prettier
 gem 'bootstrap-sass', '~> 3.4.1'
@@ -84,6 +83,6 @@ gem 'pagy', '~> 4.11'
 # Enable backup and restore operations to be backgrounded.
 gem 'activejob-status', '~> 0.1.6'
 gem 'remotipart', '~> 1.4.4'
-# rubocop:enable FileName
+# rubocop:enable Naming/FileName
 
-gem "brakeman", "~> 8.1", group: :development
+gem 'brakeman', '~> 8.1', group: :development
