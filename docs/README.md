@@ -38,9 +38,13 @@ The J! Scorer uses the following custom environment variables:
 | `MAILER_DOMAIN` | (_production only_) (e.g., `j-scorer.com`) The value of `ActionMailer::Base.smtp_settings[:domain]`. (From the docs: "If you need to specify a HELO domain, you can do it here.") |
 | `MAILER_HOST` | (_production only_) (e.g., `j-scorer.com`) The value of `config.action_mailer.default_url_options[:host]`. This is the base url for generated links in emails. |
 
+Before deploying, run `bin/rails deploy:check`. The test suite never loads
+`config/environments/production.rb`; this task boots the app in production and
+fails on errors or deprecation warnings.
+
 ### Contributing
 
-_**A plea**: If there's anyone out there with an eye for design who's willing and
+_A plea: If there's anyone out there with an eye for design who's willing and
 able to help make the app look less ugly, without sacrificing usability, please
 get in touch. I will love you forever._
 
