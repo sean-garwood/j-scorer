@@ -64,9 +64,8 @@ Rails.application.config.active_record.verify_foreign_keys_for_fixtures = true
 # Disable partial inserts.
 # This default means that all columns will be referenced in INSERT queries
 # regardless of whether they have a default or not.
-# All DB column defaults are constants, which Rails inserts as attribute
-# defaults. Before dropping a column, add it to ignored_columns and deploy.
-Rails.application.config.active_record.partial_inserts = false
+# Kept on: full INSERTs fail on old dynos when a deploy drops a column.
+Rails.application.config.active_record.partial_inserts = true
 
 # Protect from open redirect attacks in `redirect_back_or_to` and `redirect_to`.
 Rails.application.config.action_controller.raise_on_open_redirects = true
