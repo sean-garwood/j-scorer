@@ -75,8 +75,6 @@ Rails.application.configure do
   config.action_mailer.delivery_method = :smtp
   config.action_mailer.default_url_options = { host: ENV['MAILER_HOST'] }
 
-  # Through config, not ActionMailer::Base, so smtp_timeout in
-  # new_framework_defaults_7_0.rb is applied.
   config.action_mailer.smtp_settings = {
     address:              'smtp.sendgrid.net',
     port:                 '587',
