@@ -67,5 +67,5 @@
 # Enables YJIT as of Ruby 3.3, to bring sizeable performance improvements. If you are
 # deploying to a memory constrained environment you may want to set this to `false`.
 #++
-# TODO: https://github.com/sean-garwood/j-scorer/issues/129
+# TODO: Issue #129
 # Rails.application.config.yjit = true
