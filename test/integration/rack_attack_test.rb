@@ -70,19 +70,19 @@ class RackAttackTest < ActionDispatch::IntegrationTest
   end
 
   test 'throttles rapid requests' do
-    20.times { get root_path }
+    Rack::Attack::REQ_LIMIT.times { get root_path }
     assert_response :success
     get root_path
     assert_response :too_many_requests
   end
 
   test 'job status polling is not throttled' do
-    21.times { get '/backup/some-job-id' }
+    (Rack::Attack::REQ_LIMIT + 1).times { get '/backup/some-job-id', xhr: true }
     assert_not_equal 429, response.status
   end
 
   test 'backup download still counts toward the limit' do
-    100.times { get root_path }
+    Rack::Attack::REQ_LIMIT.times { get root_path }
     get '/backup/some-job-id/download'
     assert_response :too_many_requests
   end

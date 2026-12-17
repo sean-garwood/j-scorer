@@ -39,7 +39,9 @@ class Rack::Attack
   JOB_STATUS_PATH = %r{\A/(backup|restore)/[^/]+\z}
 
   # The last spike was ~1.1k requests in ~2 minutes.
-  throttle('req/ip', limit: 20, period: 1.minute) do |req|
+  # A wide window leaves room for bursts of page loads plus their XHRs.
+  REQ_LIMIT = 100
+  throttle('req/ip', limit: REQ_LIMIT, period: 5.minutes) do |req|
     req.ip unless req.get? && JOB_STATUS_PATH.match?(req.path)
   end
 end
