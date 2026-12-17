@@ -21,6 +21,9 @@ Rails.application.configure do
   config.action_controller.perform_caching = false
   config.cache_store = :null_store
 
+  # Keeps rack_attack_test.rb fast; the production limit isn't under test.
+  config.x.rack_attack.req_limit = 3
+
   # Render exception templates for rescuable exceptions and raise for other exceptions.
   config.action_dispatch.show_exceptions = :rescuable
 

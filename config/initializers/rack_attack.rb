@@ -38,10 +38,10 @@ class Rack::Attack
   # Job status endpoints are polled once a second; exempt so long jobs don't lock users out.
   JOB_STATUS_PATH = %r{\A/(backup|restore)/[^/]+\z}
 
-  # The last spike was ~1.1k requests in ~2 minutes.
-  # A wide window leaves room for bursts of page loads plus their XHRs.
-  REQ_LIMIT = 100
-  throttle('req/ip', limit: REQ_LIMIT, period: 5.minutes) do |req|
+  # The last spike was ~1.1k requests in ~2 minutes; people clicking around
+  # stay well under 60. Tests set a lower limit in config/environments/test.rb.
+  REQ_LIMIT = Rails.configuration.x.rack_attack.req_limit || 60
+  throttle('req/ip', limit: REQ_LIMIT, period: 1.minute) do |req|
     req.ip unless req.get? && JOB_STATUS_PATH.match?(req.path)
   end
 end
