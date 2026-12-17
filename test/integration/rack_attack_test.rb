@@ -3,7 +3,6 @@
 require 'test_helper'
 
 class RackAttackTest < ActionDispatch::IntegrationTest
-  # Same rule with a low limit, so tests don't loop over the production number.
   REQ_LIMIT = 3
 
   setup do
