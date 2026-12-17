@@ -30,7 +30,7 @@ Rails.application.config.active_support.key_generator_hash_digest_class = OpenSS
 # Change the digest class for ActiveSupport::Digest.
 # Changing this default means that for example Etags change and
 # various cache keys leading to cache invalidation.
-# TODO: not covered by the cookie rotator; needs its own issue.
+# TODO: https://github.com/sean-garwood/j-scorer/issues/127
 # Rails.application.config.active_support.hash_digest_class = OpenSSL::Digest::SHA256
 
 # Don't override ActiveSupport::TimeWithZone.name and use the default Ruby
@@ -64,7 +64,8 @@ Rails.application.config.active_record.verify_foreign_keys_for_fixtures = true
 # Disable partial inserts.
 # This default means that all columns will be referenced in INSERT queries
 # regardless of whether they have a default or not.
-# TODO: green, but... I should probably look into it.
+# All DB column defaults are constants, which Rails inserts as attribute
+# defaults. Before dropping a column, add it to ignored_columns and deploy.
 Rails.application.config.active_record.partial_inserts = false
 
 # Protect from open redirect attacks in `redirect_back_or_to` and `redirect_to`.
