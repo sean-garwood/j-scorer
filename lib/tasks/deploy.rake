@@ -1,5 +1,5 @@
 namespace :deploy do
-  # The test suite never loads production.rb. Run before pushing to staging.
+  # The test suite never loads production.rb. Heroku runs this as the release phase.
   desc 'Boot the app in production and fail on errors or deprecation warnings'
   task :check do
     require 'open3'
