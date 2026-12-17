@@ -39,9 +39,8 @@ class Rack::Attack
   JOB_STATUS_PATH = %r{\A/(backup|restore)/[^/]+\z}
 
   # The last spike was ~1.1k requests in ~2 minutes; people clicking around
-  # stay well under 60. Tests set a lower limit in config/environments/test.rb.
-  REQ_LIMIT = Rails.configuration.x.rack_attack.req_limit || 60
-  throttle('req/ip', limit: REQ_LIMIT, period: 1.minute) do |req|
+  # stay well under 60.
+  throttle('req/ip', limit: 60, period: 1.minute) do |req|
     req.ip unless req.get? && JOB_STATUS_PATH.match?(req.path)
   end
 end
