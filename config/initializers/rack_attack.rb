@@ -38,8 +38,7 @@ class Rack::Attack
   # Job status endpoints are polled once a second; exempt so long jobs don't lock users out.
   JOB_STATUS_PATH = %r{\A/(backup|restore)/[^/]+\z}
 
-  # The last spike was ~1.1k requests in ~2 minutes.
-  throttle('req/ip', limit: 100, period: 5.minutes) do |req|
+  throttle('req/ip', limit: 60, period: 1.minute) do |req|
     req.ip unless req.get? && JOB_STATUS_PATH.match?(req.path)
   end
 end

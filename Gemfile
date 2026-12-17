@@ -86,3 +86,9 @@ gem 'remotipart', '~> 1.4.4'
 # rubocop:enable Naming/FileName
 
 gem 'brakeman', '~> 8.1', group: :development
+
+# Sprockets is optional as of Rails 7.0
+# https://guides.rubyonrails.org/upgrading_ruby_on_rails.html#sprockets-is-now-an-optional-dependency
+#
+# sass-rails (5.1.0) depends on sprockets-rails (>= 2.0, < 4.0)
+gem 'sprockets-rails', '< 4.0'

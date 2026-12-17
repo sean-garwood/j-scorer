@@ -3,13 +3,19 @@
 require 'test_helper'
 
 class RackAttackTest < ActionDispatch::IntegrationTest
+  REQ_LIMIT = 3
+
   setup do
     @original_store = Rack::Attack.cache.store
     Rack::Attack.cache.store = ActiveSupport::Cache::MemoryStore.new
+
+    @req_throttle = Rack::Attack.throttles['req/ip']
+    Rack::Attack.throttle('req/ip', limit: REQ_LIMIT, period: @req_throttle.period, &@req_throttle.block)
   end
 
   teardown do
     Rack::Attack.cache.store = @original_store
+    Rack::Attack.throttles['req/ip'] = @req_throttle
   end
 
   test 'probe path is blocked' do
@@ -70,19 +76,19 @@ class RackAttackTest < ActionDispatch::IntegrationTest
   end
 
   test 'throttles rapid requests' do
-    100.times { get root_path }
+    REQ_LIMIT.times { get root_path }
     assert_response :success
     get root_path
     assert_response :too_many_requests
   end
 
   test 'job status polling is not throttled' do
-    101.times { get '/backup/some-job-id' }
+    (REQ_LIMIT + 1).times { get '/backup/some-job-id', xhr: true }
     assert_not_equal 429, response.status
   end
 
   test 'backup download still counts toward the limit' do
-    100.times { get root_path }
+    REQ_LIMIT.times { get root_path }
     get '/backup/some-job-id/download'
     assert_response :too_many_requests
   end

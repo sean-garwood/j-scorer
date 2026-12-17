@@ -18,7 +18,7 @@ class GamesController < ApplicationController
 
   def destroy
     @game.destroy
-    redirect_to request.referer || stats_url
+    redirect_back_or_to stats_url
   end
 
   def json
@@ -84,7 +84,7 @@ class GamesController < ApplicationController
 
   def find_game_to_destroy
     @game = current_user.games.find_by(game_id: params[:game_id])
-    redirect_to request.referer || root_url if @game.nil?
+    redirect_back_or_to root_url if @game.nil?
   end
 
   def find_or_create_game_to_save
