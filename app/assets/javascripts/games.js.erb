@@ -794,6 +794,12 @@ $( ".games-game" ).ready( function() {
       // plain-text body. Must precede JSON.parse.
       alert( "You're saving too quickly. Your game has not been saved.\n\n" +
              "Please wait about 30 seconds and try again." );
+    } else if ( data.status === 401 ) {
+      // 401: Unauthorized means the user is logged out. The game stays in
+      // this browser; after logging in, the user returns to the Game page.
+      alert( JSON.parse( data.responseText ).login[0] );
+      window.location.href = "/login";
+      return;
     } else {
       var errors = JSON.parse( data.responseText );
       if ( errors["sixths.board_position"] &&
