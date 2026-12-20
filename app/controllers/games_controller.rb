@@ -65,14 +65,20 @@ class GamesController < ApplicationController
 
   private
 
-  # An Ajax save can't follow a redirect to the login page, so answer with
-  # 401 and send the user back to the Game page after logging in.
+  # Ajax save can't redirect to login page?
   def reject_logged_out_save
     return if logged_in?
 
-    session[:forwarding_url] = game_url
+    session[:forwarding_url] = save_return_path
     flash[:danger] = SAVE_LOGGED_OUT_MESSAGE
     render json: { login: [SAVE_LOGGED_OUT_MESSAGE] }, status: :unauthorized
+  end
+
+  def save_return_path
+    uri = URI.parse(request.referer.to_s)
+    uri.host == request.host ? uri.request_uri : game_path
+  rescue URI::InvalidURIError
+    game_path
   end
 
   def category_ids(game)

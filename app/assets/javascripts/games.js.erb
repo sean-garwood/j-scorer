@@ -797,7 +797,6 @@ $( ".games-game" ).ready( function() {
     } else if ( data.status === 401 ) {
       // 401: Unauthorized means the user is logged out. The game stays in
       // this browser; after logging in, the user returns to the Game page.
-      alert( JSON.parse( data.responseText ).login[0] );
       window.location.href = "/login";
       return;
     } else {

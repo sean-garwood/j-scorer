@@ -20,12 +20,13 @@ class LoggedOutSaveTest < ActionDispatch::IntegrationTest
   end
 
   test 'logging in after a logged-out save returns to the Game page' do
-    post save_path, params: save_params, xhr: true
+    post save_path, params: save_params, xhr: true,
+         headers: { 'Referer' => game_url(g: '2016-08-12') }
     get login_path
     assert_select '.alert',
                   text: /#{Regexp.escape(GamesController::SAVE_LOGGED_OUT_MESSAGE)}/
     log_in_here(@user)
-    assert_redirected_to game_url
+    assert_redirected_to game_url + "?g=2016-08-12"
     follow_redirect!
     assert_template 'games/game'
     assert_nil session[:forwarding_url]
