@@ -52,8 +52,7 @@ class PasswordResetsController < ApplicationController
 
   def check_expiration
     return 'OK' unless @user.password_reset_expired?
-    flash[:danger] = 'Password reset has expired.'
-    redirect_to forgot_url
+    redirect_to forgot_url, danger: 'Password reset has expired.'
   end
 
   def password_present

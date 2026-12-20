@@ -4,6 +4,8 @@ class ApplicationController < ActionController::Base
   protect_from_forgery with: :exception
   include SessionsHelper
 
+  add_flash_types :danger
+
   before_action :check_domain
 
   private
@@ -22,14 +24,13 @@ class ApplicationController < ActionController::Base
   def logged_in_user
     return 'OK' if logged_in?
     store_location
-    flash[:danger] = 'Please log in.'
-    redirect_to login_url
+    redirect_to login_url, danger: 'Please log in.'
   end
 
   # The same, but without rerouting after login.
   def dump_anonymous_user
     return 'OK' if logged_in?
-    flash[:danger] = 'You must be logged in to perform this action.'
-    redirect_to login_url
+    redirect_to login_url,
+                danger: 'You must be logged in to perform this action.'
   end
 end
