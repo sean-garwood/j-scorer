@@ -1,9 +1,23 @@
+// Values are kept in localStorage: browsers silently reject a cookie over about
+// 4 KB, and a game with long titles or many topics is bigger than that. Cookies
+// are the fallback, and hold any game stored before the move to localStorage.
 function setCookie( name, value ) {
-  Cookies.set( name, value, { expires: 7305, path: '/game',
-                              secure: <%= Rails.env.production? %> } );
+  try {
+    localStorage.setItem( name, JSON.stringify( value ) );
+    destroyCookie( name );
+  } catch ( e ) {
+    // Don't let an older stored value hide the cookie.
+    try { localStorage.removeItem( name ); } catch ( e2 ) {}
+    Cookies.set( name, value, { expires: 7305, path: '/game',
+                                secure: <%= Rails.env.production? %> } );
+  }
 }
 
 function getCookie( name ) {
+  try {
+    var stored = localStorage.getItem( name );
+    if ( stored ) { return JSON.parse( stored ); }
+  } catch ( e ) {}
   // TODO: Find out why
   // return Cookies.getJSON( name );
   // stopped working properly when the database was hooked up.
