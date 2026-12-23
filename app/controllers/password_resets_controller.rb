@@ -27,7 +27,7 @@ class PasswordResetsController < ApplicationController
       @user.update_attribute(:reset_digest, nil)
       # rubocop:enable SkipsModelValidations
       flash[:success] = 'Password has been reset.'
-      redirect_to root_url
+      redirect_back_or root_url
     else
       render 'edit'
     end

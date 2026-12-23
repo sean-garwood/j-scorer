@@ -11,7 +11,7 @@ class UsersController < ApplicationController
     if @user.save
       log_in @user
       flash[:success] = 'Signup successful. Welcome!'
-      redirect_to root_path
+      redirect_back_or root_url
     else
       render 'new'
     end
