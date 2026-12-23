@@ -1,10 +1,9 @@
 class GamesController < ApplicationController
   SAVE_LOGGED_OUT_MESSAGE =
     'Your game was not saved because you are not logged in. ' \
-    'It is kept in this browser. Log in to save it.'.freeze
+    'Log in to save it.'.freeze
 
-  before_action :reject_logged_out_save, only: %i[save]
-  before_action :logged_in_user, except: %i[game check save]
+  prepend_before_action :logged_in_user, except: %i[game check]
   before_action :parse_show_date, only: %i[save]
   before_action :parse_old_and_new_dates, only: %i[redate]
   before_action :find_game_to_redate, only: %i[redate]
@@ -66,19 +65,14 @@ class GamesController < ApplicationController
   private
 
   # Ajax save can't redirect to login page?
-  def reject_logged_out_save
+  def logged_in_user
+    return super unless action_name == 'save'
     return if logged_in?
 
-    session[:forwarding_url] = save_return_path
+    session[:forwarding_url] = game_url
     flash[:danger] = SAVE_LOGGED_OUT_MESSAGE
-    render json: { login: [SAVE_LOGGED_OUT_MESSAGE] }, status: :unauthorized
-  end
-
-  def save_return_path
-    uri = URI.parse(request.referer.to_s)
-    uri.host == request.host ? uri.request_uri : game_path
-  rescue URI::InvalidURIError
-    game_path
+    render json: { login: [SAVE_LOGGED_OUT_MESSAGE] },
+           status: :unauthorized, location: login_path
   end
 
   def category_ids(game)

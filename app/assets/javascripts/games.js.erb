@@ -797,10 +797,21 @@ $( ".games-game" ).ready( function() {
     } else if ( data.status === 401 ) {
       // 401: Unauthorized means the user is logged out. The game stays in
       // this browser; after logging in, the user returns to the Game page.
-      window.location.href = "/login";
+      updateCookies();
+      window.location.href = data.getResponseHeader( "Location" ) ||
+                             "/login";
       return;
+    } else if ( data.status === 422 ) {
+      alert( "Your session has expired. Your game has not been saved.\n\n" +
+             "Please reload the page and try again." );
     } else {
-      var errors = JSON.parse( data.responseText );
+      var errors;
+      try {
+        errors = JSON.parse( data.responseText );
+      } catch ( e ) {
+        alert( "An unexpected error has occurred; the game cannot be saved." );
+        return;
+      }
       if ( errors["sixths.board_position"] &&
            errors["sixths.board_position"][0] === "already exists" ) {
         alert( "Cannot save due to an unexpected conflict with a category in " +

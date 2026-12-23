@@ -15,21 +15,31 @@ class LoggedOutSaveTest < ActionDispatch::IntegrationTest
       post save_path, params: save_params, xhr: true
     end
     assert_response :unauthorized
+    assert_equal login_path, response.location
     assert_equal [GamesController::SAVE_LOGGED_OUT_MESSAGE],
                  response.parsed_body['login']
   end
 
   test 'logging in after a logged-out save returns to the Game page' do
-    post save_path, params: save_params, xhr: true,
-         headers: { 'Referer' => game_url(g: '2016-08-12') }
+    post save_path, params: save_params, xhr: true
     get login_path
     assert_select '.alert',
                   text: /#{Regexp.escape(GamesController::SAVE_LOGGED_OUT_MESSAGE)}/
     log_in_here(@user)
-    assert_redirected_to game_url + "?g=2016-08-12"
+    assert_redirected_to game_url
     follow_redirect!
     assert_template 'games/game'
     assert_nil session[:forwarding_url]
+  end
+
+  test 'logged-out save with a stale CSRF token is still a 401' do
+    original = ActionController::Base.allow_forgery_protection
+    ActionController::Base.allow_forgery_protection = true
+    post save_path, params: save_params, xhr: true,
+                    headers: { 'X-CSRF-Token' => 'stale' }
+    assert_response :unauthorized
+  ensure
+    ActionController::Base.allow_forgery_protection = original
   end
 
   test 'logged-out requests to non-game pages still redirect to login' do
