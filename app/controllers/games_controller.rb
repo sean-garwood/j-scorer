@@ -42,9 +42,6 @@ class GamesController < ApplicationController
   rescue ActiveRecord::RecordNotFound
     # This will fire if there is a mismatch between the category IDs
     # in the request and those in @game.
-    # TODO: Test this. It looks like it will require an integration test
-    #       to change users mid-test.
-    @game.destroy if @game.sixths.empty?
     render json: { final_id: ['No match'] }, status: :conflict
   end
 
@@ -76,7 +73,7 @@ class GamesController < ApplicationController
   end
 
   def category_ids(game)
-    game.sixths.map(&:id) + [game.final.id]
+    game.sixths.reload.map(&:id) + [game.final.id]
   end
 
   def parse_show_date
@@ -104,7 +101,9 @@ class GamesController < ApplicationController
 
   def find_or_create_game_to_save
     if (final_id = params[:game][:final_attributes][:id]).blank?
-      @game = current_user.games.create!(show_date: @show_date)
+      # Not saved here: #save inserts the game and its categories in one
+      # transaction, so a failure leaves no empty game behind.
+      @game = current_user.games.build(show_date: @show_date)
     else
       @game = find_game_from_final_id_and_date(final_id, @show_date)
       unless @game
