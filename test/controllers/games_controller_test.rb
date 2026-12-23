@@ -233,12 +233,15 @@ class GamesControllerTest < ActionController::TestCase
 
   # rubocop:enable all
 
-  test 'should redirect redate action when not logged in' do
+  test 'redate when not logged in returns 401 with the login path' do
     patch :redate,
           params: { finalID: 470,
                     oldDate: '2005-05-25',
                     newDate: '2222-02-22' }
-    assert_redirected_to login_url
+    assert_response :unauthorized
+    assert_equal login_path, response.location
+    assert_equal [GamesController::REDATE_LOGGED_OUT_MESSAGE],
+                 response.parsed_body['login']
   end
 
   test 'redate action should return error for invalid date format' do

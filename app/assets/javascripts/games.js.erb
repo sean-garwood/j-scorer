@@ -787,7 +787,25 @@ $( ".games-game" ).ready( function() {
     disableShowDate();
   }
 
-  function saveErrorHandler( data ) {
+  // Leaves the page only if the current game can be loaded again afterward.
+  // Shows the message, if any, before leaving.
+  function leaveKeepingGame( url, message ) {
+    updateCookies();
+    if ( JSON.stringify( getCookie( "game" ) ) ===
+         JSON.stringify( currentGame ) ) {
+      if ( message ) { alert( message ); }
+      window.location.href = url;
+    } else {
+      alert( "This browser could not store a copy of your game, so leaving or " +
+             "reloading this page will lose your changes.\n\n" +
+             "Please log in from another tab, then try again here." );
+    }
+  }
+
+  // Handles the failures that any request from this page can run into. Returns
+  // the parsed error body if the caller still has to handle it; otherwise null.
+  // notDone tells the user what failed, e.g. "Your game has not been saved."
+  function handleCommonErrors( data, notDone ) {
     // If there is no connection, the following will be true:
     // * data.readyState === 0;  ( will be 4 otherwise )
     // * data.responseText === "";  ( stringified JSON otherwise )
@@ -806,26 +824,33 @@ $( ".games-game" ).ready( function() {
     } else if ( data.status === 429 ) {
       // 429: Too Many Requests comes from Rack::Attack
       // plain-text body. Must precede JSON.parse.
-      alert( "You're saving too quickly. Your game has not been saved.\n\n" +
-             "Please wait about 30 seconds and try again." );
+      alert( "You're doing that too quickly. " + notDone + "\n\n" +
+             "Please wait a minute and try again." );
     } else if ( data.status === 401 ) {
-      // 401: Unauthorized means the user is logged out. The game stays in
-      // this browser; after logging in, the user returns to the Game page.
-      updateCookies();
-      window.location.href = data.getResponseHeader( "Location" ) ||
-                             "/login";
-      return;
+      // 401: Unauthorized means the user is logged out. The login page explains
+      // what failed; after logging in, the user returns to the Game page.
+      leaveKeepingGame( data.getResponseHeader( "Location" ) || "/login" );
     } else if ( data.status === 422 ) {
-      alert( "Your session has expired. Your game has not been saved.\n\n" +
-             "Please reload the page and try again." );
+      // 422: Unprocessable Content means the page's CSRF token is stale. Load a
+      // fresh one from /game without the query string, because /game?g=<date>
+      // would replace the unsaved game.
+      leaveKeepingGame( "/game",
+                        "Your session has expired. " + notDone + "\n\n" +
+                        "The page will now reload with your changes. " +
+                        "Please try again after that." );
     } else {
-      var errors;
       try {
-        errors = JSON.parse( data.responseText );
+        return JSON.parse( data.responseText ) || {};
       } catch ( e ) {
-        alert( "An unexpected error has occurred; the game cannot be saved." );
-        return;
+        alert( "An unexpected error has occurred. " + notDone );
       }
+    }
+    return null;
+  }
+
+  function saveErrorHandler( data ) {
+    var errors = handleCommonErrors( data, "Your game has not been saved." );
+    if ( errors ) {
       if ( errors["sixths.board_position"] &&
            errors["sixths.board_position"][0] === "already exists" ) {
         alert( "Cannot save due to an unexpected conflict with a category in " +
@@ -899,16 +924,10 @@ $( ".games-game" ).ready( function() {
   }
 
   function dateChangeErrorHandler( data ) {
-    if ( data.readyState === 0 || data.responseText === "" ) {
-      alert( "Oops! It looks like the request was not sent successfully.\n\n" +
-             "Please check your Internet connection and try again." );
-    } else if ( data.status === 503 ) {
-      alert( 'Oops! The database is currently unavailable. This usually ' +
-             'means that a new version of the J! Scorer is in the process of ' +
-             'going live. This rarely lasts more than a minute or two. ' +
-             'Please try again shortly.' );
-    } else {
-      switch ( JSON.parse( data.responseText ).errors[0] ) {
+    var body = handleCommonErrors( data,
+                                   "The show date has not been changed." );
+    if ( body ) {
+      switch ( body.errors && body.errors[0] ) {
         case "occupied":
           alert( "Error: Another game already exists at the given date.\n\n" +
                  "Please select a different date, or move the other game " +

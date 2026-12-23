@@ -2,6 +2,11 @@ class GamesController < ApplicationController
   SAVE_LOGGED_OUT_MESSAGE =
     'Your game was not saved because you are not logged in. ' \
     'Log in to save it.'.freeze
+  REDATE_LOGGED_OUT_MESSAGE =
+    'The show date was not changed because you are not logged in. ' \
+    'Log in to change it.'.freeze
+  LOGGED_OUT_MESSAGES = { 'save' => SAVE_LOGGED_OUT_MESSAGE,
+                          'redate' => REDATE_LOGGED_OUT_MESSAGE }.freeze
 
   prepend_before_action :logged_in_user, except: %i[game check]
   # Prepended last, so it also sees requests rejected by the login and CSRF checks.
@@ -63,14 +68,17 @@ class GamesController < ApplicationController
 
   private
 
-  # Ajax save can't redirect to login page?
+  # XHR follows redirects silently, so the Game page would never learn that the
+  # user is logged out. Return a 401 with the login path in the Location header
+  # instead, and let the client navigate there.
   def logged_in_user
-    return super unless action_name == 'save'
+    message = LOGGED_OUT_MESSAGES[action_name]
+    return super unless message
     return if logged_in?
 
     session[:forwarding_url] = game_url
-    flash[:danger] = SAVE_LOGGED_OUT_MESSAGE
-    render json: { login: [SAVE_LOGGED_OUT_MESSAGE] },
+    flash[:danger] = message
+    render json: { login: [message] },
            status: :unauthorized, location: login_path
   end
 
