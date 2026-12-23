@@ -1,7 +1,7 @@
 // Values are kept in localStorage: browsers silently reject a cookie over about
 // 4 KB, and a game with long titles or many topics is bigger than that. Cookies
 // are the fallback, and hold any game stored before the move to localStorage.
-function setCookie( name, value ) {
+function setState( name, value ) {
   try {
     localStorage.setItem( name, JSON.stringify( value ) );
     destroyCookie( name );
@@ -105,14 +105,14 @@ $( ".games-game" ).ready( function() {
       enableSaveLink();
       $deleteGameLink.text( 'New game' );
     }
-    setCookie( "game", currentGame );
-    setCookie( "gameData", currentGameData );
+    setState( "game", currentGame );
+    setState( "gameData", currentGameData );
   }
 
   function updateScoreboard() {
     currentGame.round_one_score = scores[0];
     currentGame.round_two_score = scores[1];
-    setCookie( "game", currentGame );
+    setState( "game", currentGame );
 
     var totalScore = ( scores[0] * topRowValues[0] ) +
                      ( scores[1] * topRowValues[1] );
@@ -150,7 +150,7 @@ $( ".games-game" ).ready( function() {
 
   function updateFinalSymbol() {
     currentGame.final_result = currentGame["final"]["result"];
-    setCookie( "game", currentGame );
+    setState( "game", currentGame );
     switch ( currentGame["final"]["result"] ) {
       case 0:
         $finalSymbol.html("");
@@ -447,8 +447,8 @@ $( ".games-game" ).ready( function() {
   function updateRound() {
     currentRound = currentGameData["activeRound"];
     setCurrentRoundIndex();
-    setCookie( "game", currentGame );
-    setCookie( "gameData", currentGameData );
+    setState( "game", currentGame );
+    setState( "gameData", currentGameData );
     getScoresFromCookie();
     populateBoard();
 
@@ -675,9 +675,9 @@ $( ".games-game" ).ready( function() {
             || currentGame.date_played.slice( 0, 1 ) === "-" ) {
           currentGame.date_played = "";
         }
-        setCookie( "game", currentGame );
+        setState( "game", currentGame );
         currentGameData = newDataCookie();
-        setCookie( "gameData", currentGameData );
+        setState( "gameData", currentGameData );
         populateSaveAreaFromCookie();
         getScoresFromCookie();
         populateBoard();
@@ -748,7 +748,7 @@ $( ".games-game" ).ready( function() {
           currentGameData["conflict"] = true;
           enableSaveLink();
         }
-        setCookie( "gameData", currentGameData );
+        setState( "gameData", currentGameData );
       },
       dataType: "json"
     });
@@ -782,7 +782,7 @@ $( ".games-game" ).ready( function() {
     updateCategoryIds( data );
 
     currentGameData["modified"] = false;
-    setCookie( "gameData", currentGameData );
+    setState( "gameData", currentGameData );
     disableSaveLink( "Saved!" );
     disableShowDate();
   }
@@ -962,7 +962,7 @@ $( ".games-game" ).ready( function() {
       currentGame["round_two_categories"][i]["id"] = idArray.shift();
     }
     currentGame["final"]["id"] = idArray.shift();
-    setCookie( "game", currentGame );
+    setState( "game", currentGame );
   }
 
   function makeSaveRequest() {
@@ -1140,8 +1140,8 @@ $( ".games-game" ).ready( function() {
       initializeFromCookie();
       $( this ).text( 'New game' );
     } else {
-      setCookie( "oldGame", currentGame );
-      setCookie( "oldGameData", currentGameData );
+      setState( "oldGame", currentGame );
+      setState( "oldGameData", currentGameData );
       initializeNewGame();
       $( this ).text( 'Undo' );
 
@@ -1186,7 +1186,7 @@ $( ".games-game" ).ready( function() {
       makeSaveRequest();
 
       currentGameData["conflict"] = false;
-      setCookie( "gameData", currentGameData );
+      setState( "gameData", currentGameData );
     }
   });
 
