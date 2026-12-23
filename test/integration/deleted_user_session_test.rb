@@ -14,7 +14,7 @@ class DeletedUserSessionTest < ActionDispatch::IntegrationTest
   end
 
   test 'save treats a deleted user as logged out' do
-    post save_path, params: { game: { show_date: '2016-08-12' } }, xhr: true
+    post save_path, params: { game: { show_date: TEST_SHOW_DATE } }, xhr: true
     assert_response :unauthorized
   end
 end

@@ -8,13 +8,13 @@ class SaveGameTest < ActionDispatch::IntegrationTest
 
   def categories
     %w[RoundOneCategory RoundTwoCategory].flat_map do |type|
-      (1..6).map { |position| { type: type, board_position: position } }
+      (1..6).map { |position| { type:, board_position: position } }
     end
   end
 
   def save_game(sixths: categories, final_id: '', headers: {}, **attributes)
     post save_path, xhr: true, headers: headers, params: {
-      game: { show_date: '2016-08-12', play_type: 'regular',
+      game: { show_date: TEST_SHOW_DATE, play_type: 'regular',
               sixths_attributes: sixths,
               final_attributes: { id: final_id }, **attributes }
     }
@@ -25,7 +25,7 @@ class SaveGameTest < ActionDispatch::IntegrationTest
       save_game(sixths: categories.reverse)
     end
     assert_response :success
-    game = @user.games.find_by(game_id: '2016-08-12')
+    game = @user.games.find_by(game_id: TEST_SHOW_DATE)
     assert_equal game.sixths.map(&:id) + [game.final.id],
                  response.parsed_body['ids']
   end

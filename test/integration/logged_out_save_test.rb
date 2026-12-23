@@ -6,7 +6,7 @@ class LoggedOutSaveTest < ActionDispatch::IntegrationTest
   end
 
   def save_params
-    { game: { show_date: '2016-08-12',
+    { game: { show_date: TEST_SHOW_DATE,
               final_attributes: { id: '' } } }
   end
 
@@ -14,6 +14,7 @@ class LoggedOutSaveTest < ActionDispatch::IntegrationTest
     assert_no_difference 'Game.count' do
       post save_path, params: save_params, xhr: true
     end
+    assert session[:forwarding_url]
     assert_response :unauthorized
     assert_equal login_path, response.location
     assert_equal [GamesController::SAVE_LOGGED_OUT_MESSAGE],

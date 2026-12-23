@@ -68,12 +68,12 @@ class GamesController < ApplicationController
   private
 
   # XHR follows redirects silently.
-  # Return a 401 with the login path in the Location header instead.
   def logged_in_user
     message = LOGGED_OUT_MESSAGES[action_name]
     return super unless message
     return if logged_in?
 
+    # Return a 401 with the login path in the Location header instead.
     session[:forwarding_url] = game_url
     flash[:danger] = message
     render json: { login: [message] },
