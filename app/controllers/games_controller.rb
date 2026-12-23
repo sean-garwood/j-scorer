@@ -9,7 +9,6 @@ class GamesController < ApplicationController
                           'redate' => REDATE_LOGGED_OUT_MESSAGE }.freeze
 
   prepend_before_action :logged_in_user, except: %i[game check]
-  # Prepended last, so it also sees requests rejected by the login and CSRF checks.
   prepend_around_action :refund_rejected_save, only: %i[save]
   before_action :parse_show_date, only: %i[save]
   before_action :parse_old_and_new_dates, only: %i[redate]
@@ -68,9 +67,8 @@ class GamesController < ApplicationController
 
   private
 
-  # XHR follows redirects silently, so the Game page would never learn that the
-  # user is logged out. Return a 401 with the login path in the Location header
-  # instead, and let the client navigate there.
+  # XHR follows redirects silently.
+  # Return a 401 with the login path in the Location header instead.
   def logged_in_user
     message = LOGGED_OUT_MESSAGES[action_name]
     return super unless message
@@ -82,8 +80,7 @@ class GamesController < ApplicationController
            status: :unauthorized, location: login_path
   end
 
-  # A rejected save stores nothing, so it doesn't use up the user's one save per
-  # 30 seconds. Server errors still count, as do all requests to the per-IP limit.
+  # Rejected saves do not count toward rate limiting.
   def refund_rejected_save
     yield
     Rack::Attack.refund(request, 'save/user') if response.client_error?
@@ -121,8 +118,6 @@ class GamesController < ApplicationController
 
   def find_or_create_game_to_save
     if (final_id = params[:game][:final_attributes][:id]).blank?
-      # Not saved here: #save inserts the game and its categories in one
-      # transaction, so a failure leaves no empty game behind.
       @game = current_user.games.build(show_date: @show_date)
     else
       @game = find_game_from_final_id_and_date(final_id, @show_date)

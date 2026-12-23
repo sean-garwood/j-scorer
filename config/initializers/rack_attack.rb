@@ -30,7 +30,6 @@ class Rack::Attack
     req.session[:user_id] || req.ip if req.post? && req.path == '/save'
   end
 
-  # Uncounts the given request from a throttle, so the client may retry at once.
   def self.refund(request, throttle_name)
     data = request.env.dig('rack.attack.throttle_data', throttle_name)
     return unless data
