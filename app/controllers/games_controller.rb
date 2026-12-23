@@ -4,6 +4,8 @@ class GamesController < ApplicationController
     'Log in to save it.'.freeze
 
   prepend_before_action :logged_in_user, except: %i[game check]
+  # Prepended last, so it also sees requests rejected by the login and CSRF checks.
+  prepend_around_action :refund_rejected_save, only: %i[save]
   before_action :parse_show_date, only: %i[save]
   before_action :parse_old_and_new_dates, only: %i[redate]
   before_action :find_game_to_redate, only: %i[redate]
@@ -70,6 +72,16 @@ class GamesController < ApplicationController
     flash[:danger] = SAVE_LOGGED_OUT_MESSAGE
     render json: { login: [SAVE_LOGGED_OUT_MESSAGE] },
            status: :unauthorized, location: login_path
+  end
+
+  # A rejected save stores nothing, so it doesn't use up the user's one save per
+  # 30 seconds. Server errors still count, as do all requests to the per-IP limit.
+  def refund_rejected_save
+    yield
+    Rack::Attack.refund(request, 'save/user') if response.client_error?
+  rescue ActionController::InvalidAuthenticityToken, ActiveRecord::RecordNotFound
+    Rack::Attack.refund(request, 'save/user')
+    raise
   end
 
   def category_ids(game)

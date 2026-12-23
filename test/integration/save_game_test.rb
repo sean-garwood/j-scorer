@@ -12,8 +12,8 @@ class SaveGameTest < ActionDispatch::IntegrationTest
     end
   end
 
-  def save_game(sixths: categories, final_id: '', **attributes)
-    post save_path, xhr: true, params: {
+  def save_game(sixths: categories, final_id: '', headers: {}, **attributes)
+    post save_path, xhr: true, headers: headers, params: {
       game: { show_date: '2016-08-12', play_type: 'regular',
               sixths_attributes: sixths,
               final_attributes: { id: final_id }, **attributes }
@@ -44,5 +44,58 @@ class SaveGameTest < ActionDispatch::IntegrationTest
     end
     assert_response :conflict
     assert_equal ['No match'], response.parsed_body['final_id']
+  end
+
+  test 'a rejected save does not use up the save throttle' do
+    with_throttle_store do
+      save_game(final_id: finals(:fone).id)
+      assert_response :bad_request
+      save_game
+      assert_response :success
+    end
+  end
+
+  test 'a successful save uses up the save throttle' do
+    with_throttle_store do
+      save_game
+      assert_response :success
+      2.times do
+        save_game
+        assert_response :too_many_requests
+      end
+    end
+  end
+
+  test 'a save with a stale CSRF token is a 422 and can be retried at once' do
+    with_throttle_store do
+      with_forgery_protection do
+        assert_no_difference 'Game.count' do
+          save_game(headers: { 'X-CSRF-Token' => 'stale' })
+        end
+        assert_response :unprocessable_entity
+      end
+      save_game
+      assert_response :success
+    end
+  end
+
+  private
+
+  # The test environment's null store never counts requests. Freezing time keeps
+  # the requests within one throttle period.
+  def with_throttle_store(&block)
+    original = Rack::Attack.cache.store
+    Rack::Attack.cache.store = ActiveSupport::Cache::MemoryStore.new
+    freeze_time(&block)
+  ensure
+    Rack::Attack.cache.store = original
+  end
+
+  def with_forgery_protection
+    original = ActionController::Base.allow_forgery_protection
+    ActionController::Base.allow_forgery_protection = true
+    yield
+  ensure
+    ActionController::Base.allow_forgery_protection = original
   end
 end
