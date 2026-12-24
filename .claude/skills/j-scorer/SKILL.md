@@ -12,12 +12,14 @@ Re-check these against `Gemfile.lock` and `config/` before relying on them; they
 Agent: update this when stale.
 
 ## Stack
+
 - @Gemfile
 - Loads only the railties it uses (`config/application.rb`): no Active Storage, Action Cable, Action Mailbox, or Action Text.
 - Assets: sprockets 3.7.5, sass-rails 5.1.0, uglifier, jquery-rails. No webpacker.
-- Psych isn't in the lockfile, so the bundle uses Ruby 4.0.10's built-in Psych 5.3.1.
+- Psych isn't in the lockfile, so the bundle uses Ruby's built-in Psych.
 
 ## Gotchas
+
 - `config.load_defaults 8.1`; `yjit` is overridden to `false` (`config/application.rb`).
   - `partial_inserts` is `false`: run `heroku restart` after a migration that drops a column.
   - `form_with` is local by default; forms that rely on jquery-ujs/remotipart need `local: false`.
