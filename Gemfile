@@ -50,9 +50,15 @@ group :development do
 end
 
 group :test do
+  # System tests: drive headless Chrome
+  # Unreleased fix for Chrome 158+. TODO: Issue #140:
+  # https://github.com/teamcapybara/capybara/issues/2879
+  gem 'capybara', git: 'https://github.com/teamcapybara/capybara.git',
+                  ref: '0a1a87bbcee0b1380e3aa547cabc062e35946fdb'
   gem 'minitest-rails', '~> 7.2'
   # The assigns and assert_template methods have been moved here
   gem 'rails-controller-testing'
+  gem 'selenium-webdriver'
 end
 
 gem 'puma', '~> 8.1'

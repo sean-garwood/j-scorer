@@ -40,6 +40,8 @@ The J! Scorer uses the following custom environment variables:
 
 ### Contributing
 
+System tests (`bin/rails test:system`) need Google Chrome installed.
+
 _**A plea**: If there's anyone out there with an eye for design who's willing and
 able to help make the app look less ugly, without sacrificing usability, please
 get in touch. I will love you forever._
