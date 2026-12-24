@@ -6,13 +6,14 @@ var $modal = $( "#restore-modal" ),
     // the user's (understandable) impatience/confusion.
     emptyResponses = 0;
 
-function updateModalContent( completed, total ) {
+function updateModalContent( completed, total, skipped ) {
   var statusMessage;
   if (completed === total) {
-    statusMessage = "Complete! " + completed + " games restored.";
+    statusMessage = "Complete! Games restored: " + ( completed - skipped ) +
+                    ". Games skipped: " + skipped + ".";
   } else {
     statusMessage = "Restore in progress: " + completed + " of " +
-                    total + " games saved.";
+                    total + " games processed.";
   }
   $modalContent.html(
     '<div class="col-xs-12 col-compact">' + statusMessage + '</div>'
@@ -31,7 +32,7 @@ function makeRestoreStatusRequest() {
             "email <%= ENV['SUPPORT_ADDRESS'] %>.");
       } else {
         if ( data.progress && data.total ) {
-          updateModalContent( data.progress, data.total );
+          updateModalContent( data.progress, data.total, data.skipped );
           emptyResponses = 0;
         } else {
           emptyResponses++;
@@ -69,5 +70,5 @@ function makeRestoreStatusRequest() {
 
 $submitButton.hide();
 $modal.on( "hide.bs.modal", function () { window.location.reload(); } );
-updateModalContent( 0, <%= @games_count %> )
+updateModalContent( 0, <%= @games_count %>, 0 );
 makeRestoreStatusRequest();
