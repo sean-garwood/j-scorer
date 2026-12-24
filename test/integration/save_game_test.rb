@@ -37,7 +37,18 @@ class SaveGameTest < ActionDispatch::IntegrationTest
     assert_response :conflict
   end
 
-  test 'first save with an unknown category id creates no game' do
+  test 'later save with a validation error leaves the game unchanged' do
+    save_game
+    game = @user.games.find_by(game_id: TEST_SHOW_DATE)
+    assert_no_difference ['Game.count', 'Sixth.count', 'Final.count'] do
+      save_game(sixths: [], final_id: game.final.id, play_type: 'nonsense')
+    end
+    assert_response :conflict
+    assert_equal 'regular', game.reload.play_type
+  end
+
+  # No category has id 0, so the update raises RecordNotFound.
+  test 'first save with a nonexistent category id creates no game' do
     assert_no_difference ['Game.count', 'Sixth.count', 'Final.count'] do
       save_game(sixths: [{ id: 0, type: 'RoundOneCategory',
                            board_position: 1 }])
