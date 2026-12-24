@@ -18,8 +18,7 @@ class User < ApplicationRecord
   has_secure_password
   validates :password, presence: true, length: { minimum: 6 }, allow_nil: true
 
-  # The format is checked only on change, so users with an older name can
-  # still save.
+  # Users with an older name can still save.
   validates :shared_stats_name,
             uniqueness: { case_sensitive: false },
             format: { with: /\A[\p{L}\p{M}\p{N} _-]+\z/,
