@@ -167,7 +167,6 @@ GEM
     marcel (1.2.1)
     matrix (0.4.3)
     mini_mime (1.1.5)
-    mini_portile2 (2.8.9)
     minitest (5.27.0)
     minitest-rails (8.1.0)
       minitest (~> 5.20)
@@ -184,9 +183,6 @@ GEM
     net-smtp (0.5.2)
       net-protocol
     nio4r (2.8.1)
-    nokogiri (1.19.8)
-      mini_portile2 (~> 2.8.2)
-      racc (~> 1.4)
     nokogiri (1.19.8-x86_64-linux-gnu)
       racc (~> 1.4)
     pagy (4.11.0)
@@ -194,7 +190,6 @@ GEM
     pp (0.6.4)
       prettyprint
     prettyprint (0.2.1)
-    prism (2.3.0)
     prism (2.3.0-x86_64-linux-gnu)
     public_suffix (7.1.0)
     puma (8.1.4)

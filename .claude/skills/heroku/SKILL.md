@@ -97,7 +97,7 @@ at the repo root (git-excluded). Read it before advising on a deploy.
 
 ## Ruby versions (`ruby-support-reference.md`)
 
-- Ruby 3.3.14 is available on heroku-22, -24, and -26.
+- Ruby 4.0.10 is available on heroku-22, -24, and -26.
 - Heroku follows Ruby Core's support policy; EOL series (3.2 and older) stay
   installable at your own risk.
 - The buildpack reads the version from `Gemfile.lock` (`RUBY VERSION`).
