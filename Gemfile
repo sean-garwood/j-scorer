@@ -90,3 +90,7 @@ gem 'remotipart', '~> 1.4.4'
 # sass-rails (5.1.0) depends on sprockets-rails (>= 2.0, < 4.0)
 # TODO: Issue #122
 gem 'sprockets-rails', '< 4.0'
+
+# sprockets 3.7 passes an option that json 3 removed, which breaks
+# assets:precompile when a manifest already exists. TODO: Issue #122
+gem 'json', '~> 2.0'
