@@ -24,6 +24,7 @@ class ActiveSupport::TestCase
                                             password: password } }
     else
       session[:user_id] = user.id
+      session[:password_fingerprint] = user.password_fingerprint
     end
   end
 

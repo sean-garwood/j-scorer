@@ -2,8 +2,8 @@
 <% if response.status == 409 %>
   $( "#sharing-settings-error" ).html(
     "<ul>" +
-    <% @user.errors.each do |attr, error| %>
-    "<li><%= attr == :shared_stats_name ? 'Name' : attr.to_s.humanize  %> <%= error %>.</li>" +
+    <% @user.errors.each do |error| %>
+    "<li><%= error.attribute == :shared_stats_name ? 'Name' : error.attribute.to_s.humanize %> <%= j error.message %>.</li>" +
     <% end %>
     "</ul>"
   );

@@ -18,8 +18,14 @@ class User < ApplicationRecord
   has_secure_password
   validates :password, presence: true, length: { minimum: 6 }, allow_nil: true
 
-  validates :shared_stats_name, uniqueness: { case_sensitive: false },
-                                allow_nil: true
+  # Users with an older name can still save.
+  validates :shared_stats_name,
+            uniqueness: { case_sensitive: false },
+            format: { with: /\A[\p{L}\p{M}\p{N} _-]+\z/,
+                      message: 'can only contain letters, numbers, spaces, ' \
+                               'hyphens and underscores',
+                      if: :shared_stats_name_changed? },
+            allow_nil: true
 
   # Returns the hash digest of the given string.
   def self.digest(string)
@@ -49,6 +55,17 @@ class User < ApplicationRecord
     digest = send("#{attribute}_digest")
     return false if digest.nil?
     BCrypt::Password.new(digest).is_password?(token)
+  end
+
+  # Identifies the current password without exposing its digest. Sessions
+  # store it, so changing the password ends them.
+  def password_fingerprint
+    password_salt.last(10)
+  end
+
+  def password_fingerprint?(fingerprint)
+    ActiveSupport::SecurityUtils.secure_compare(password_fingerprint,
+                                                fingerprint.to_s)
   end
 
   # Forgets a user.

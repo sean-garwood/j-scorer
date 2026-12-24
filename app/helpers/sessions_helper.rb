@@ -2,22 +2,25 @@ module SessionsHelper
   # Logs in the given user.
   def log_in(user)
     session[:user_id] = user.id
+    session[:password_fingerprint] = user.password_fingerprint
   end
 
   # Remembers a user in a persistent session.
   # TODO: Make it so logging in from elsewhere doesn't change the remember
   # token, effectively logging the user out from anywhere else.
+  # see Issue #153
   def remember(user)
     user.remember
-    cookies.permanent.signed[:user_id] = user.id
-    cookies.permanent[:remember_token] = user.remember_token
+    set_remember_cookies(user, user.remember_token)
   end
 
   # Returns the user via the current session or a remember token cookie.
   def current_user
     if (user_id = session[:user_id])
-      get_current_user_from_session(user_id)
-    elsif (user_id = cookies.signed[:user_id])
+      user = get_current_user_from_session(user_id)
+      return user if user
+    end
+    if (user_id = cookies.signed[:user_id])
       get_current_user_from_cookie(user_id)
     end
   end
@@ -42,7 +45,7 @@ module SessionsHelper
   # Logs out the current user.
   def log_out
     forget(current_user)
-    session.delete(:user_id)
+    clear_login_session
     @current_user = nil
   end
 
@@ -59,15 +62,28 @@ module SessionsHelper
 
   private
 
+  def set_remember_cookies(user, token)
+    cookies.permanent.signed[:user_id] = { value: user.id, httponly: true }
+    cookies.permanent[:remember_token] = { value: token, httponly: true }
+  end
+
+  def clear_login_session
+    session.delete(:user_id)
+    session.delete(:password_fingerprint)
+  end
+
   def get_current_user_from_session(user_id)
     return @current_user if @current_user
 
-    @current_user = User.find_by(id: user_id)
-    # The user may have been deleted since the session began.
-    if @current_user.nil?
-      session.delete(:user_id)
+    user = User.find_by(id: user_id)
+    # The user may have been deleted, or the password changed, since the
+    # session began.
+    unless user&.password_fingerprint?(session[:password_fingerprint])
+      clear_login_session
       return
     end
+
+    @current_user = user
 
     logger.info do
       "User #{user_id} (#{@current_user.email}) inferred from session."
@@ -80,6 +96,8 @@ module SessionsHelper
     return unless user&.authenticated?(:remember, cookies[:remember_token])
 
     log_in user
+    # Reissued so that cookies set before they were HttpOnly are replaced.
+    set_remember_cookies(user, cookies[:remember_token])
     logger.info { "Logged in user #{user_id} (#{user.email}) via cookie." }
     @current_user = user
   end

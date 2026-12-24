@@ -12,7 +12,8 @@ class CookieRotationTest < ActionDispatch::IntegrationTest
   test 'SHA1 session cookie still authenticates' do
     jar = cookie_jar(OpenSSL::Digest::SHA1)
     jar.encrypted[SESSION_KEY] = {
-      value: { 'session_id' => SecureRandom.hex(16), 'user_id' => @user.id }
+      value: { 'session_id' => SecureRandom.hex(16), 'user_id' => @user.id,
+               'password_fingerprint' => @user.password_fingerprint }
     }
     cookies[SESSION_KEY] = jar[SESSION_KEY]
 

@@ -35,6 +35,14 @@ class UsersControllerTest < ActionController::TestCase
     assert_equal ['kids'], @user.reload.play_types
   end
 
+  test 'should explain why a shared stats name was rejected' do
+    log_in_here(@user)
+    patch :update_sharing_status, params: { user: { shared_stats_name: 'dave.s' } },
+                                  xhr: true
+    assert_response :conflict
+    assert_includes response.body, 'Name can only contain letters'
+  end
+
   test 'should fail gracefully when update_user_filters given invalid types' do
     log_in_here(@user)
     assert_equal ['regular'], @user.play_types

@@ -37,8 +37,42 @@ class UsersLoginTest < ActionDispatch::IntegrationTest
     assert_select 'a[href=?]', stats_path, count: 0
   end
 
+  test 'remember cookies are hidden from scripts' do
+    log_in_here(@user)
+    assert_remember_cookies_hidden
+  end
+
+  test 'logging in by cookie reissues hidden cookies with the same token' do
+    log_in_here(@user)
+    token = cookies['remember_token']
+    cookies.delete('_j-scorer_session')
+    get stats_path
+    assert_response :success
+    assert_remember_cookies_hidden
+    assert_equal token, cookies['remember_token']
+  end
+
+  test 'a session with an outdated fingerprint falls back to the cookie' do
+    log_in_here(@user)
+    @user.update!(password: 'new password')
+    get stats_path
+    assert_response :success
+    assert_equal @user.password_fingerprint, session[:password_fingerprint]
+  end
+
   test 'login with remembering' do
     log_in_here(@user)
     assert_equal cookies['remember_token'], assigns(:user).remember_token
+  end
+
+  private
+
+  def assert_remember_cookies_hidden
+    set_cookies = Array(response.headers['Set-Cookie']).flat_map(&:lines)
+    %w[user_id remember_token].each do |name|
+      cookie = set_cookies.find { |c| c.start_with?("#{name}=") }
+      assert_match(/; httponly/i, cookie)
+      assert_match(/; samesite=lax/i, cookie)
+    end
   end
 end
