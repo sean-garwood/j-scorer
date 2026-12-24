@@ -11,7 +11,15 @@ class CategoryTopic < ApplicationRecord
 
   validate :category_and_topic_must_belong_to_same_user
 
+  after_commit :delete_orphaned_topic, on: :destroy
+
   private
+
+  # Runs after commit so that a topic moved between categories in one save is
+  # not deleted midway.
+  def delete_orphaned_topic
+    Topic.orphaned.where(id: topic_id).delete_all
+  end
 
   def category_and_topic_must_belong_to_same_user
     return 'OK' unless category && topic && category.game.user != topic.user

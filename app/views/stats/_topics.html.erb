@@ -1,7 +1,7 @@
 <div id="topics">
   <h2>
     Topics for <%= @user_name %>
-    <% if stats.size == (user_topics_count = @user.topics.count) %>
+    <% if stats.size == (user_topics_count = @user.topics.in_use.count) %>
       (<%= user_topics_count %>):
     <% else %>
       (<%= stats.size %> of <%= user_topics_count %>):
