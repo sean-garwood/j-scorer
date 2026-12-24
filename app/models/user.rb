@@ -22,7 +22,7 @@ class User < ApplicationRecord
                                 allow_nil: true
   # Checked only on change, so users with an older name can still save.
   validates :shared_stats_name,
-            format: { with: /\A[\p{L}\p{N} _-]+\z/,
+            format: { with: /\A[\p{L}\p{M}\p{N} _-]+\z/,
                       message: 'can only contain letters, numbers, spaces, ' \
                                'hyphens and underscores' },
             allow_nil: true, if: :shared_stats_name_changed?
@@ -55,6 +55,17 @@ class User < ApplicationRecord
     digest = send("#{attribute}_digest")
     return false if digest.nil?
     BCrypt::Password.new(digest).is_password?(token)
+  end
+
+  # Identifies the current password without exposing its digest. Sessions
+  # store it, so changing the password ends them.
+  def password_fingerprint
+    password_salt.last(10)
+  end
+
+  def password_fingerprint?(fingerprint)
+    ActiveSupport::SecurityUtils.secure_compare(password_fingerprint,
+                                                fingerprint.to_s)
   end
 
   # Forgets a user.

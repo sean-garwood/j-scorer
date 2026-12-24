@@ -142,7 +142,7 @@ class UserTest < ActiveSupport::TestCase
       @user.shared_stats_name = name
       assert_not @user.valid?, "#{name.inspect} should be invalid"
     end
-    ['Dave S', 'dave_s-2', 'José'].each do |name|
+    ['Dave S', 'dave_s-2', 'José', "Jose\u0301", 'हिन्दी'].each do |name|
       @user.shared_stats_name = name
       assert @user.valid?, "#{name.inspect} should be valid"
     end
