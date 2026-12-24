@@ -3,7 +3,9 @@ module Topicable
 
   included do
     has_many :category_topics, as: :category, dependent: :destroy
-    has_many :topics, through: :category_topics
+    # `dependent: :destroy` applies to the join rows. Assigning new topics then
+    # runs the CategoryTopic callbacks, which delete orphaned topics.
+    has_many :topics, through: :category_topics, dependent: :destroy
 
     after_save :update_topics!
   end
