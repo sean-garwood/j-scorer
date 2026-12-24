@@ -18,20 +18,11 @@ Bundler.require(*Rails.groups)
 module JScorer
   class Application < Rails::Application
     # Initialize configuration defaults for inherited Rails version.
-    config.load_defaults 7.0
-
-    # Rails 7.2 defaults, set one by one: `load_defaults 7.2` would also
-    # enable the 7.1 defaults, which have not been reviewed.
-    config.active_job.enqueue_after_transaction_commit = :default
-    config.active_record.postgresql_adapter_decode_dates = true
-    config.active_record.validate_migration_timestamps = true
+    config.load_defaults 7.2
 
     # Off until memory and latency are measured:
     # https://github.com/sean-garwood/j-scorer/issues/129
     config.yjit = false
-
-    # 7.2's active_storage.web_image_content_types is not set: Active Storage
-    # is not loaded (see the requires above).
 
     # Settings in config/environments/* take precedence over those specified here.
     # Application configuration can go into files in config/initializers
