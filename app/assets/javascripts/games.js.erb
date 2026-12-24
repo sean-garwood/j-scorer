@@ -786,7 +786,7 @@ $( ".games-game" ).ready( function() {
   }
 
   // Leave if game state is saved. Else, stay.
-  function leaveKeepingGame( url, message ) {
+  function stayOrGo( url, message ) {
     $( document.activeElement ).trigger( "blur" );
     updateCookies();
     if ( JSON.stringify( getCookie( "game" ) ) ===
@@ -800,7 +800,7 @@ $( ".games-game" ).ready( function() {
     }
   }
 
-  function handleCommonErrors( data, notDone ) {
+  function handleErrors( data, notDone ) {
     // If there is no connection, the following will be true:
     // * data.readyState === 0;  ( will be 4 otherwise )
     // * data.responseText === "";  ( stringified JSON otherwise )
@@ -823,13 +823,13 @@ $( ".games-game" ).ready( function() {
              "Please wait a minute and try again." );
     } else if ( data.status === 401 ) {
       // 401: Unauthorized - user is logged out
-      leaveKeepingGame( data.getResponseHeader( "Location" ) || "/login" );
+      stayOrGo( data.getResponseHeader( "Location" ) || "/login" );
     } else if ( data.status === 422 ) {
       // 422: Unprocessable Content - stale CSRF token
-      leaveKeepingGame( "/game",
-                        "Your session has expired. " + notDone + "\n\n" +
-                        "The page will now reload with your changes. " +
-                        "Please try again after that." );
+      stayOrGo( "/game",
+                "Your session has expired. " + notDone + "\n\n" +
+                "The page will now reload with your changes. " +
+                "Please try again after that." );
     } else {
       try {
         return JSON.parse( data.responseText ) || {};
@@ -841,7 +841,7 @@ $( ".games-game" ).ready( function() {
   }
 
   function saveErrorHandler( data ) {
-    var errors = handleCommonErrors( data, "Your game has not been saved." );
+    var errors = handleErrors( data, "Your game has not been saved." );
     if ( errors ) {
       if ( errors["sixths.board_position"] &&
            errors["sixths.board_position"][0] === "already exists" ) {
@@ -916,8 +916,7 @@ $( ".games-game" ).ready( function() {
   }
 
   function dateChangeErrorHandler( data ) {
-    var body = handleCommonErrors( data,
-                                   "The show date has not been changed." );
+    var body = handleErrors( data, "The show date has not been changed." );
     if ( body ) {
       switch ( body.errors && body.errors[0] ) {
         case "occupied":
