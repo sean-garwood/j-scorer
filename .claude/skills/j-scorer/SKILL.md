@@ -19,12 +19,12 @@ Agent: update this when stale.
   - `ruby` outside the bundle loads a newer installed Psych; check versions with `bundle exec`.
 
 ## Gotchas
-- `config.load_defaults 7.2`; `yjit` is overridden to `false` (`config/application.rb`).
+- `config.load_defaults 8.0`; `yjit` is overridden to `false` (`config/application.rb`).
   - `partial_inserts` is `false`: run `heroku restart` after a migration that drops a column.
   - `form_with` is local by default; forms that rely on jquery-ujs/remotipart need `local: false`.
 - Non-standard autoload dirs: `app/stats`, `app/serializers`, `app/validators`.
 - `config/database.yml` uses YAML aliases (`<<: *default`), which Psych 4 rejects unless Rails loads it with `aliases: true`.
-- Reloading uses `config.cache_classes`, not `enable_reloading`.
+- Reloading uses `config.enable_reloading`, not `cache_classes`.
 - `bin/rails test` skips `test/system`. Run those with `bin/rails test:system` (headless Chrome).
 - `RAILS_MAX_THREADS` sets the DB pool (`database.yml`) and Puma threads; production pool also reads `DB_POOL`.
 - `config/database.yml.travis` is stale Travis CI config.
