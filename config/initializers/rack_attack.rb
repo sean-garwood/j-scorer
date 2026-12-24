@@ -26,15 +26,16 @@ class Rack::Attack
   end
 
   # One game save per 30 seconds per user (falls back to IP when not in a session).
-  throttle('save/user', limit: 1, period: 30.seconds) do |req|
+  SAVE_THROTTLE = 'save/user'
+  throttle(SAVE_THROTTLE, limit: 1, period: 30.seconds) do |req|
     req.session[:user_id] || req.ip if req.post? && req.path == '/save'
   end
 
-  def self.refund(request, throttle_name)
-    data = request.env.dig('rack.attack.throttle_data', throttle_name)
+  def self.refund_save(request)
+    data = request.env.dig('rack.attack.throttle_data', SAVE_THROTTLE)
     return unless data
 
-    cache.reset_count("#{throttle_name}:#{data[:discriminator]}", data[:period])
+    cache.reset_count("#{SAVE_THROTTLE}:#{data[:discriminator]}", data[:period])
   end
 
   # Restore creates one game per entry in the uploaded file.

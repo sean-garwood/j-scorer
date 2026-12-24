@@ -83,9 +83,9 @@ class GamesController < ApplicationController
   # Rejected saves do not count toward rate limiting.
   def refund_rejected_save
     yield
-    Rack::Attack.refund(request, 'save/user') if response.client_error?
+    Rack::Attack.refund_save(request) if response.client_error?
   rescue ActionController::InvalidAuthenticityToken, ActiveRecord::RecordNotFound
-    Rack::Attack.refund(request, 'save/user')
+    Rack::Attack.refund_save(request)
     raise
   end
 
