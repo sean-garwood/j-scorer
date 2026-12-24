@@ -5,7 +5,9 @@ class ResultsByRow
 
   def initialize(user, play_types, filters)
     query = by_row_query(user, play_types, filters)
+    # UNION ALL doesn't guarantee row order, so sort before slicing.
     row_results = ActiveRecord::Base.connection.select_all(query).to_a
+    row_results.sort_by! { |row| row.values_at('round_type', 'row_num') }
 
     @stats = { round_one: [0] + row_results[0..4],
                round_two: [0] + row_results[5..9] }
@@ -32,6 +34,8 @@ class ResultsByRow
   def single_row_sql(row_num, round_type, user, play_types_list, other_filters)
     "
     SELECT
+      '#{round_type}' AS round_type,
+      #{row_num} AS row_num,
       q.right,
       q.wrong,
       q.pass,
