@@ -23,6 +23,7 @@ class LoggedOutSaveTest < ActionDispatch::IntegrationTest
 
   test 'logging in after a logged-out save returns to the Game page' do
     post save_path, params: save_params, xhr: true
+    # A 401 is not a redirect, so load the login page as the browser would.
     get login_path
     assert_select '.alert',
                   text: /#{Regexp.escape(GamesController::SAVE_LOGGED_OUT_MESSAGE)}/
@@ -54,13 +55,11 @@ class LoggedOutSaveTest < ActionDispatch::IntegrationTest
   end
 
   test 'logged-out save with a stale CSRF token is still a 401' do
-    original = ActionController::Base.allow_forgery_protection
-    ActionController::Base.allow_forgery_protection = true
-    post save_path, params: save_params, xhr: true,
-                    headers: { 'X-CSRF-Token' => 'stale' }
+    with_forgery_protection do
+      post save_path, params: save_params, xhr: true,
+                      headers: { 'X-CSRF-Token' => 'stale' }
+    end
     assert_response :unauthorized
-  ensure
-    ActionController::Base.allow_forgery_protection = original
   end
 
   test 'logged-out requests to non-game pages still redirect to login' do

@@ -27,6 +27,15 @@ class ActiveSupport::TestCase
     end
   end
 
+  # Turns on the CSRF check, which the test environment disables.
+  def with_forgery_protection
+    original = ActionController::Base.allow_forgery_protection
+    ActionController::Base.allow_forgery_protection = true
+    yield
+  ensure
+    ActionController::Base.allow_forgery_protection = original
+  end
+
   private
 
   # Returns true inside an integration test.
