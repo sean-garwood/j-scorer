@@ -1,6 +1,4 @@
-// Values are kept in localStorage: browsers silently reject a cookie over about
-// 4 KB, and a game with long titles or many topics is bigger than that. Cookies
-// are the fallback, and hold any game stored before the move to localStorage.
+// Store game state in localStorage, fall back to cookies.
 function setState( name, value ) {
   try {
     localStorage.setItem( name, JSON.stringify( value ) );
@@ -787,12 +785,8 @@ $( ".games-game" ).ready( function() {
     disableShowDate();
   }
 
-  // Leaves the page only if the current game can be loaded again afterward.
-  // Shows the message, if any, before leaving. If the game cannot be loaded
-  // again, stays on the page, where the game is still in memory, and warns the
-  // user not to leave or reload.
+  // Leave if game state is saved. Else, stay.
   function leaveKeepingGame( url, message ) {
-    // Titles and topics are copied into currentGame on blur.
     $( document.activeElement ).trigger( "blur" );
     updateCookies();
     if ( JSON.stringify( getCookie( "game" ) ) ===
@@ -806,9 +800,6 @@ $( ".games-game" ).ready( function() {
     }
   }
 
-  // Handles the failures that any request from this page can run into. Returns
-  // the parsed error body if the caller still has to handle it; otherwise null.
-  // notDone tells the user what failed, e.g. "Your game has not been saved."
   function handleCommonErrors( data, notDone ) {
     // If there is no connection, the following will be true:
     // * data.readyState === 0;  ( will be 4 otherwise )
@@ -831,13 +822,10 @@ $( ".games-game" ).ready( function() {
       alert( "You're doing that too quickly. " + notDone + "\n\n" +
              "Please wait a minute and try again." );
     } else if ( data.status === 401 ) {
-      // 401: Unauthorized means the user is logged out. The login page explains
-      // what failed; after logging in, the user returns to the Game page.
+      // 401: Unauthorized - user is logged out
       leaveKeepingGame( data.getResponseHeader( "Location" ) || "/login" );
     } else if ( data.status === 422 ) {
-      // 422: Unprocessable Content means the page's CSRF token is stale. Load a
-      // fresh one from /game without the query string, because /game?g=<date>
-      // would replace the unsaved game.
+      // 422: Unprocessable Content - stale CSRF token
       leaveKeepingGame( "/game",
                         "Your session has expired. " + notDone + "\n\n" +
                         "The page will now reload with your changes. " +
