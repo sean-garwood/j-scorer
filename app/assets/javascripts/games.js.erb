@@ -1,9 +1,21 @@
-function setCookie( name, value ) {
-  Cookies.set( name, value, { expires: 7305, path: '/game',
-                              secure: <%= Rails.env.production? %> } );
+// Store game state in localStorage, fall back to cookies.
+function setState( name, value ) {
+  try {
+    localStorage.setItem( name, JSON.stringify( value ) );
+    destroyCookie( name );
+  } catch ( e ) {
+    // Don't let an older stored value hide the cookie.
+    try { localStorage.removeItem( name ); } catch ( e2 ) {}
+    Cookies.set( name, value, { expires: 7305, path: '/game',
+                                secure: <%= Rails.env.production? %> } );
+  }
 }
 
 function getCookie( name ) {
+  try {
+    var stored = localStorage.getItem( name );
+    if ( stored ) { return JSON.parse( stored ); }
+  } catch ( e ) {}
   // TODO: Find out why
   // return Cookies.getJSON( name );
   // stopped working properly when the database was hooked up.
@@ -91,14 +103,14 @@ $( ".games-game" ).ready( function() {
       enableSaveLink();
       $deleteGameLink.text( 'New game' );
     }
-    setCookie( "game", currentGame );
-    setCookie( "gameData", currentGameData );
+    setState( "game", currentGame );
+    setState( "gameData", currentGameData );
   }
 
   function updateScoreboard() {
     currentGame.round_one_score = scores[0];
     currentGame.round_two_score = scores[1];
-    setCookie( "game", currentGame );
+    setState( "game", currentGame );
 
     var totalScore = ( scores[0] * topRowValues[0] ) +
                      ( scores[1] * topRowValues[1] );
@@ -136,7 +148,7 @@ $( ".games-game" ).ready( function() {
 
   function updateFinalSymbol() {
     currentGame.final_result = currentGame["final"]["result"];
-    setCookie( "game", currentGame );
+    setState( "game", currentGame );
     switch ( currentGame["final"]["result"] ) {
       case 0:
         $finalSymbol.html("");
@@ -433,8 +445,8 @@ $( ".games-game" ).ready( function() {
   function updateRound() {
     currentRound = currentGameData["activeRound"];
     setCurrentRoundIndex();
-    setCookie( "game", currentGame );
-    setCookie( "gameData", currentGameData );
+    setState( "game", currentGame );
+    setState( "gameData", currentGameData );
     getScoresFromCookie();
     populateBoard();
 
@@ -661,9 +673,9 @@ $( ".games-game" ).ready( function() {
             || currentGame.date_played.slice( 0, 1 ) === "-" ) {
           currentGame.date_played = "";
         }
-        setCookie( "game", currentGame );
+        setState( "game", currentGame );
         currentGameData = newDataCookie();
-        setCookie( "gameData", currentGameData );
+        setState( "gameData", currentGameData );
         populateSaveAreaFromCookie();
         getScoresFromCookie();
         populateBoard();
@@ -734,7 +746,7 @@ $( ".games-game" ).ready( function() {
           currentGameData["conflict"] = true;
           enableSaveLink();
         }
-        setCookie( "gameData", currentGameData );
+        setState( "gameData", currentGameData );
       },
       dataType: "json"
     });
@@ -768,12 +780,27 @@ $( ".games-game" ).ready( function() {
     updateCategoryIds( data );
 
     currentGameData["modified"] = false;
-    setCookie( "gameData", currentGameData );
+    setState( "gameData", currentGameData );
     disableSaveLink( "Saved!" );
     disableShowDate();
   }
 
-  function saveErrorHandler( data ) {
+  // Leave if game state is saved. Else, stay.
+  function stayOrGo( url, message ) {
+    $( document.activeElement ).trigger( "blur" );
+    updateCookies();
+    if ( JSON.stringify( getCookie( "game" ) ) ===
+         JSON.stringify( currentGame ) ) {
+      if ( message ) { alert( message ); }
+      window.location.href = url;
+    } else {
+      alert( "This browser could not store a copy of your game, so leaving or " +
+             "reloading this page will lose your changes.\n\n" +
+             "Please log in from another tab, then try again here." );
+    }
+  }
+
+  function handleErrors( data, notDone ) {
     // If there is no connection, the following will be true:
     // * data.readyState === 0;  ( will be 4 otherwise )
     // * data.responseText === "";  ( stringified JSON otherwise )
@@ -792,10 +819,30 @@ $( ".games-game" ).ready( function() {
     } else if ( data.status === 429 ) {
       // 429: Too Many Requests comes from Rack::Attack
       // plain-text body. Must precede JSON.parse.
-      alert( "You're saving too quickly. Your game has not been saved.\n\n" +
-             "Please wait about 30 seconds and try again." );
+      alert( "You're doing that too quickly. " + notDone + "\n\n" +
+             "Please wait a minute and try again." );
+    } else if ( data.status === 401 ) {
+      // 401: Unauthorized - user is logged out
+      stayOrGo( data.getResponseHeader( "Location" ) || "/login" );
+    } else if ( data.status === 422 ) {
+      // 422: Unprocessable Content - stale CSRF token
+      stayOrGo( "/game",
+                "Your session has expired. " + notDone + "\n\n" +
+                "The page will now reload with your changes. " +
+                "Please try again after that." );
     } else {
-      var errors = JSON.parse( data.responseText );
+      try {
+        return JSON.parse( data.responseText ) || {};
+      } catch ( e ) {
+        alert( "An unexpected error has occurred. " + notDone );
+      }
+    }
+    return null;
+  }
+
+  function saveErrorHandler( data ) {
+    var errors = handleErrors( data, "Your game has not been saved." );
+    if ( errors ) {
       if ( errors["sixths.board_position"] &&
            errors["sixths.board_position"][0] === "already exists" ) {
         alert( "Cannot save due to an unexpected conflict with a category in " +
@@ -869,16 +916,9 @@ $( ".games-game" ).ready( function() {
   }
 
   function dateChangeErrorHandler( data ) {
-    if ( data.readyState === 0 || data.responseText === "" ) {
-      alert( "Oops! It looks like the request was not sent successfully.\n\n" +
-             "Please check your Internet connection and try again." );
-    } else if ( data.status === 503 ) {
-      alert( 'Oops! The database is currently unavailable. This usually ' +
-             'means that a new version of the J! Scorer is in the process of ' +
-             'going live. This rarely lasts more than a minute or two. ' +
-             'Please try again shortly.' );
-    } else {
-      switch ( JSON.parse( data.responseText ).errors[0] ) {
+    var body = handleErrors( data, "The show date has not been changed." );
+    if ( body ) {
+      switch ( body.errors && body.errors[0] ) {
         case "occupied":
           alert( "Error: Another game already exists at the given date.\n\n" +
                  "Please select a different date, or move the other game " +
@@ -913,7 +953,7 @@ $( ".games-game" ).ready( function() {
       currentGame["round_two_categories"][i]["id"] = idArray.shift();
     }
     currentGame["final"]["id"] = idArray.shift();
-    setCookie( "game", currentGame );
+    setState( "game", currentGame );
   }
 
   function makeSaveRequest() {
@@ -1091,8 +1131,8 @@ $( ".games-game" ).ready( function() {
       initializeFromCookie();
       $( this ).text( 'New game' );
     } else {
-      setCookie( "oldGame", currentGame );
-      setCookie( "oldGameData", currentGameData );
+      setState( "oldGame", currentGame );
+      setState( "oldGameData", currentGameData );
       initializeNewGame();
       $( this ).text( 'Undo' );
 
@@ -1137,7 +1177,7 @@ $( ".games-game" ).ready( function() {
       makeSaveRequest();
 
       currentGameData["conflict"] = false;
-      setCookie( "gameData", currentGameData );
+      setState( "gameData", currentGameData );
     }
   });
 

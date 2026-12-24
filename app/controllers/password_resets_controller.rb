@@ -27,7 +27,7 @@ class PasswordResetsController < ApplicationController
       @user.update_attribute(:reset_digest, nil)
       # rubocop:enable SkipsModelValidations
       flash[:success] = 'Password has been reset.'
-      redirect_to root_url
+      redirect_back_or root_url
     else
       render 'edit'
     end
@@ -52,8 +52,7 @@ class PasswordResetsController < ApplicationController
 
   def check_expiration
     return 'OK' unless @user.password_reset_expired?
-    flash[:danger] = 'Password reset has expired.'
-    redirect_to forgot_url
+    redirect_to forgot_url, danger: 'Password reset has expired.'
   end
 
   def password_present

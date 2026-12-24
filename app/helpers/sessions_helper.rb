@@ -63,6 +63,12 @@ module SessionsHelper
     return @current_user if @current_user
 
     @current_user = User.find_by(id: user_id)
+    # The user may have been deleted since the session began.
+    if @current_user.nil?
+      session.delete(:user_id)
+      return
+    end
+
     logger.info do
       "User #{user_id} (#{@current_user.email}) inferred from session."
     end

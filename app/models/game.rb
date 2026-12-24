@@ -106,6 +106,8 @@ class Game < ApplicationRecord
     FROM sixths
     where game_id = #{id}
     "
+    # TODO: ActiveRecord::Base.connection soft-deprecated as of rails v7.2
+    # use lease_connection instead?
     result = ActiveRecord::Base.connection.select_all(sql).to_a[0]
     # rubocop:disable SkipsModelValidations
     update_columns(

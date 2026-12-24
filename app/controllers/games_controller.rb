@@ -1,5 +1,15 @@
 class GamesController < ApplicationController
-  before_action :logged_in_user, except: %i[game check]
+  SAVE_LOGGED_OUT_MESSAGE =
+    'Your game was not saved because you are not logged in. ' \
+    'Log in to save it.'.freeze
+  REDATE_LOGGED_OUT_MESSAGE =
+    'The show date was not changed because you are not logged in. ' \
+    'Log in to change it.'.freeze
+  LOGGED_OUT_MESSAGES = { 'save' => SAVE_LOGGED_OUT_MESSAGE,
+                          'redate' => REDATE_LOGGED_OUT_MESSAGE }.freeze
+
+  prepend_before_action :logged_in_user, except: %i[game check]
+  prepend_around_action :refund_rejected_save, only: %i[save]
   before_action :parse_show_date, only: %i[save]
   before_action :parse_old_and_new_dates, only: %i[redate]
   before_action :find_game_to_redate, only: %i[redate]
@@ -38,9 +48,6 @@ class GamesController < ApplicationController
   rescue ActiveRecord::RecordNotFound
     # This will fire if there is a mismatch between the category IDs
     # in the request and those in @game.
-    # TODO: Test this. It looks like it will require an integration test
-    #       to change users mid-test.
-    @game.destroy if @game.sixths.empty?
     render json: { final_id: ['No match'] }, status: :conflict
   end
 
@@ -60,8 +67,30 @@ class GamesController < ApplicationController
 
   private
 
+  # XHR follows redirects silently.
+  def logged_in_user
+    message = LOGGED_OUT_MESSAGES[action_name]
+    return super unless message
+    return if logged_in?
+
+    # Return a 401 with the login path in the Location header instead.
+    session[:forwarding_url] = game_url
+    flash[:danger] = message
+    render json: { login: [message] },
+           status: :unauthorized, location: login_path
+  end
+
+  # Rejected saves do not count toward rate limiting.
+  def refund_rejected_save
+    yield
+    Rack::Attack.refund_save(request) if response.client_error?
+  rescue ActionController::InvalidAuthenticityToken, ActiveRecord::RecordNotFound
+    Rack::Attack.refund_save(request)
+    raise
+  end
+
   def category_ids(game)
-    game.sixths.map(&:id) + [game.final.id]
+    game.sixths.reload.map(&:id) + [game.final.id]
   end
 
   def parse_show_date
@@ -89,7 +118,7 @@ class GamesController < ApplicationController
 
   def find_or_create_game_to_save
     if (final_id = params[:game][:final_attributes][:id]).blank?
-      @game = current_user.games.create!(show_date: @show_date)
+      @game = current_user.games.build(show_date: @show_date)
     else
       @game = find_game_from_final_id_and_date(final_id, @show_date)
       unless @game
