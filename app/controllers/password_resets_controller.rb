@@ -23,6 +23,8 @@ class PasswordResetsController < ApplicationController
   def update
     if @user.update(user_params)
       log_in @user
+      # Replaces the remember token, so older remember cookies stop working.
+      remember @user
       # rubocop:disable SkipsModelValidations
       @user.update_attribute(:reset_digest, nil)
       # rubocop:enable SkipsModelValidations

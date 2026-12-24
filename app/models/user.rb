@@ -20,6 +20,12 @@ class User < ApplicationRecord
 
   validates :shared_stats_name, uniqueness: { case_sensitive: false },
                                 allow_nil: true
+  # Checked only on change, so users with an older name can still save.
+  validates :shared_stats_name,
+            format: { with: /\A[\p{L}\p{N} _-]+\z/,
+                      message: 'can only contain letters, numbers, spaces, ' \
+                               'hyphens and underscores' },
+            allow_nil: true, if: :shared_stats_name_changed?
 
   # Returns the hash digest of the given string.
   def self.digest(string)

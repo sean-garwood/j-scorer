@@ -9,8 +9,9 @@ module SessionsHelper
   # token, effectively logging the user out from anywhere else.
   def remember(user)
     user.remember
-    cookies.permanent.signed[:user_id] = user.id
-    cookies.permanent[:remember_token] = user.remember_token
+    cookies.permanent.signed[:user_id] = { value: user.id, httponly: true }
+    cookies.permanent[:remember_token] = { value: user.remember_token,
+                                           httponly: true }
   end
 
   # Returns the user via the current session or a remember token cookie.

@@ -137,6 +137,23 @@ class UserTest < ActiveSupport::TestCase
     assert_equal mixed_case_name, @user.reload.shared_stats_name
   end
 
+  test 'shared stats name should reject markup and attribute characters' do
+    ['x onmouseover=alert(1)', '<b>', 'a"b', "a'b", 'a/b', "a\nb"].each do |name|
+      @user.shared_stats_name = name
+      assert_not @user.valid?, "#{name.inspect} should be invalid"
+    end
+    ['Dave S', 'dave_s-2', 'José'].each do |name|
+      @user.shared_stats_name = name
+      assert @user.valid?, "#{name.inspect} should be valid"
+    end
+  end
+
+  test 'user with an older invalid shared stats name can still save' do
+    @user.save!
+    @user.update_columns(shared_stats_name: 'dave & co.')
+    assert @user.update(share_detailed_stats: true)
+  end
+
   test 'multiple nils should be allowed for shared stats name' do
     duplicate_user = @user.dup
     duplicate_user.email = 'someotheremail@example.com'

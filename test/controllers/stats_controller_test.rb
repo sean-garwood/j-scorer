@@ -54,6 +54,15 @@ class StatsControllerTest < ActionController::TestCase
     assert_response :success
   end
 
+  test 'shared page keeps an older unsafe name inside its attribute' do
+    name = %q(x" onmouseover=alert(1) y='z')
+    @user.update_columns(shared_stats_name: name)
+    get :shared, params: { user: name }
+    assert_response :success
+    assert_select '#games[onmouseover]', count: 0
+    assert_select '#games[data-name=?]', name
+  end
+
   test 'should get valid shared page when logged in as self' do
     log_in_here(@user)
     get :shared, params: { user: @user.shared_stats_name }

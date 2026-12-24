@@ -37,6 +37,16 @@ class UsersLoginTest < ActionDispatch::IntegrationTest
     assert_select 'a[href=?]', stats_path, count: 0
   end
 
+  test 'remember cookies are hidden from scripts' do
+    log_in_here(@user)
+    set_cookies = Array(response.headers['Set-Cookie']).flat_map(&:lines)
+    %w[user_id remember_token].each do |name|
+      cookie = set_cookies.find { |c| c.start_with?("#{name}=") }
+      assert_match(/; httponly/i, cookie)
+      assert_match(/; samesite=lax/i, cookie)
+    end
+  end
+
   test 'login with remembering' do
     log_in_here(@user)
     assert_equal cookies['remember_token'], assigns(:user).remember_token

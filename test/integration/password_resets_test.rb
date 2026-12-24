@@ -54,6 +54,20 @@ class PasswordResetsTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_url
   end
 
+  test 'password reset invalidates existing remember tokens' do
+    @user.remember
+    old_token = @user.remember_token
+    @user.create_reset_digest
+    patch reset_path(@user.reset_token),
+          params: { email: @user.email,
+                    user: { password: 'foobaz',
+                            password_confirmation: 'foobaz' } }
+    assert logged_in_here?
+    @user.reload
+    assert_not @user.authenticated?(:remember, old_token)
+    assert @user.authenticated?(:remember, cookies['remember_token'])
+  end
+
   test 'expired token' do
     get forgot_path
     post forgot_path, params: { password_reset: { email: @user.email } }
