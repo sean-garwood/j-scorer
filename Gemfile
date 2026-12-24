@@ -50,9 +50,12 @@ group :development do
 end
 
 group :test do
+  # System tests: drive headless Chrome
+  gem 'capybara'
   gem 'minitest-rails', '~> 7.2'
   # The assigns and assert_template methods have been moved here
   gem 'rails-controller-testing'
+  gem 'selenium-webdriver'
 end
 
 gem 'puma', '~> 8.1'
