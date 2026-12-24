@@ -38,12 +38,6 @@ The J! Scorer uses the following custom environment variables:
 | `MAILER_DOMAIN` | (_production only_) (e.g., `j-scorer.com`) The value of `ActionMailer::Base.smtp_settings[:domain]`. (From the docs: "If you need to specify a HELO domain, you can do it here.") |
 | `MAILER_HOST` | (_production only_) (e.g., `j-scorer.com`) The value of `config.action_mailer.default_url_options[:host]`. This is the base url for generated links in emails. |
 
-#### Tests
-
-* `bin/rails test` runs everything except the system tests.
-* `bin/rails test:system` runs the system tests in headless Chrome, which must be
-  installed.
-
 ### Contributing
 
 _**A plea**: If there's anyone out there with an eye for design who's willing and
