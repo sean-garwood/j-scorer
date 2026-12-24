@@ -20,6 +20,15 @@ class StatsControllerTest < ActionController::TestCase
     assert_response :success
   end
 
+  test 'should format dates on topic page' do
+    # category_topics fixtures lack category_type, so link one here.
+    CategoryTopic.create!(category: sixths(:jone), topic: topics(:highbrow))
+    log_in_here(@user)
+    get :topic, params: { topic: topics(:highbrow).name }
+    assert_select 'td', '2005-09-19'
+    assert_select 'td', '2005-09-19, 12:30 pm'
+  end
+
   test 'should get sample when not logged in' do
     get :sample
     assert_response :success
