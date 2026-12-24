@@ -19,7 +19,7 @@ Agent: update this when stale.
   - `ruby` outside the bundle loads a newer installed Psych; check versions with `bundle exec`.
 
 ## Gotchas
-- `config.load_defaults 8.0`; `yjit` is overridden to `false` (`config/application.rb`).
+- `config.load_defaults 8.1`; `yjit` is overridden to `false` (`config/application.rb`).
   - `partial_inserts` is `false`: run `heroku restart` after a migration that drops a column.
   - `form_with` is local by default; forms that rely on jquery-ujs/remotipart need `local: false`.
 - Non-standard autoload dirs: `app/stats`, `app/serializers`, `app/validators`.
