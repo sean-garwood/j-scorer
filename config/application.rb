@@ -18,10 +18,7 @@ Bundler.require(*Rails.groups)
 module JScorer
   class Application < Rails::Application
     # Initialize configuration defaults for inherited Rails version.
-    config.load_defaults 6.1
-
-    # Rails 7.1 deprecates 6.1; 7.0 is the lowest supported format.
-    config.active_support.cache_format_version = 7.0
+    config.load_defaults 7.0
 
     # Settings in config/environments/* take precedence over those specified here.
     # Application configuration can go into files in config/initializers
