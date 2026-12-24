@@ -1,0 +1,2 @@
+#!/bin/sh
+git switch master && git pull && git push j-scorer-staging && heroku ps:scale -a j-scorer-staging web=1 && heroku logs -a j-scorer-staging --tail

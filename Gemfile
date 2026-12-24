@@ -2,7 +2,7 @@
 source 'https://rubygems.org'
 
 ruby file: '.ruby-version'
-gem 'rails', '~> 7.2'
+gem 'rails', '8.0.5.2' # latest rails 8.0
 
 # Temporary fix until Rails >= 7.0.1:
 gem 'net-imap'
@@ -48,7 +48,7 @@ group :test do
   # https://github.com/teamcapybara/capybara/issues/2879
   gem 'capybara', git: 'https://github.com/teamcapybara/capybara.git',
                   ref: '0a1a87bbcee0b1380e3aa547cabc062e35946fdb'
-  gem 'minitest-rails', '~> 7.2'
+  gem 'minitest-rails'
   # The assigns and assert_template methods have been moved here
   gem 'rails-controller-testing'
   gem 'selenium-webdriver'
