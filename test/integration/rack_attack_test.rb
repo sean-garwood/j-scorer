@@ -6,6 +6,8 @@ class RackAttackTest < ActionDispatch::IntegrationTest
   REQ_LIMIT = 3
 
   setup do
+    freeze_time # reset counts
+
     @original_store = Rack::Attack.cache.store
     Rack::Attack.cache.store = ActiveSupport::Cache::MemoryStore.new
 
