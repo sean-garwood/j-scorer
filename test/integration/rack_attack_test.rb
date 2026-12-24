@@ -6,6 +6,9 @@ class RackAttackTest < ActionDispatch::IntegrationTest
   REQ_LIMIT = 3
 
   setup do
+    # Throttles count per clock window, so a window ending mid-test resets them.
+    freeze_time
+
     @original_store = Rack::Attack.cache.store
     Rack::Attack.cache.store = ActiveSupport::Cache::MemoryStore.new
 
