@@ -1,32 +1,22 @@
 require 'test_helper'
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
-  driven_by :selenium, using: :headless_chrome,
-                       screen_size: [1400, 1400] do |options|
-    # Logging in with the fixtures' "password" makes Chrome open a breached
-    # password dialog, which swallows later clicks and typing.
-    options.add_preference('profile.password_manager_leak_detection', false)
-  end
-
-  # Capybara 3.40's reset between tests fails on Chrome 159 ("* is not a valid
-  # URL"). A new browser per test avoids it, and starts with no cookies or
-  # localStorage. A teardown block would run too late, after the reset.
-  def before_teardown
-    super
-  ensure
-    Capybara.current_session.quit
-  end
+  driven_by :selenium, using: :headless_chrome, screen_size: [1400, 1400]
 
   # Logs in through the form. log_in_here posts directly, outside the browser.
-  def log_in_as(user, password: 'password')
+  # The random password avoids Chrome's breached password dialog, which the
+  # fixtures' "password" sets off and which swallows later clicks and typing.
+  def log_in_as(user)
+    user.update!(password: SecureRandom.hex)
     visit login_path
-    submit_login_form(user, password: password)
+    submit_login_form(user)
   end
 
-  # Fills in the login page that the browser is already on.
-  def submit_login_form(user, password: 'password')
+  # Fills in the login page that the browser is already on. Needs the user
+  # object passed to log_in_as, which holds the password.
+  def submit_login_form(user)
     fill_in 'Email address', with: user.email
-    fill_in 'Password', with: password
+    fill_in 'Password', with: user.password
     click_button 'Log in'
     assert_link 'Log out'
   end

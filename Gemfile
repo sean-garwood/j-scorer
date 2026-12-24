@@ -51,7 +51,10 @@ end
 
 group :test do
   # System tests: drive headless Chrome
-  gem 'capybara'
+  # Unreleased fix for Chrome 158+. TODO: Use the 3.41 release once it is out:
+  # https://github.com/teamcapybara/capybara/issues/2879
+  gem 'capybara', git: 'https://github.com/teamcapybara/capybara.git',
+                  ref: '0a1a87bbcee0b1380e3aa547cabc062e35946fdb'
   gem 'minitest-rails', '~> 7.2'
   # The assigns and assert_template methods have been moved here
   gem 'rails-controller-testing'
