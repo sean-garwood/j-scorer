@@ -2,7 +2,7 @@
 source 'https://rubygems.org'
 
 ruby file: '.ruby-version'
-gem 'rails', '8.0.5.2' # latest rails 8.0
+gem 'rails', '~> 8.1'
 
 # Temporary fix until Rails >= 7.0.1:
 gem 'net-imap'

@@ -18,7 +18,7 @@ Bundler.require(*Rails.groups)
 module JScorer
   class Application < Rails::Application
     # Initialize configuration defaults for inherited Rails version.
-    config.load_defaults 8.0
+    config.load_defaults 8.1
 
     # Off until memory and latency are measured:
     # https://github.com/sean-garwood/j-scorer/issues/129
