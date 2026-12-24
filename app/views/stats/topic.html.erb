@@ -39,7 +39,7 @@
           <td><%= cat['title'] %></td>
           <td><%= cat['board_position'] %></td>
           <td><%= cat['show_date'] %></td>
-          <td><%= date_played if date_played.year > 0 %></td>
+          <td><%= date_played.to_fs if date_played.year > 0 %></td>
           <td><%= PLAY_TYPES[cat['play_type']] %></td>
           <td><%= result_code_to_symbol(cat['result1']) %><%= ' (DD)' if cat['result1'] > 4 %></td>
           <td><%= result_code_to_symbol(cat['result2']) %><%= ' (DD)' if cat['result2'] > 4 %></td>
@@ -86,7 +86,7 @@
           <td><%= cat['title'] %></td>
           <td><%= cat['board_position'] %></td>
           <td><%= cat['show_date'] %></td>
-          <td><%= date_played if date_played.year > 0 %></td>
+          <td><%= date_played.to_fs if date_played.year > 0 %></td>
           <td><%= PLAY_TYPES[cat['play_type']] %></td>
           <td><%= result_code_to_symbol(cat['result1']) %><%= ' (DD)' if cat['result1'] > 4 %></td>
           <td><%= result_code_to_symbol(cat['result2']) %><%= ' (DD)' if cat['result2'] > 4 %></td>
@@ -126,7 +126,7 @@
         <tr class="<%= fin['play_type'] %>">
           <td><%= fin['title'] %></td>
           <td><%= fin['show_date'] %></td>
-          <td><%= date_played if date_played.year > 0 %></td>
+          <td><%= date_played.to_fs if date_played.year > 0 %></td>
           <td><%= PLAY_TYPES[fin['play_type']] %></td>
           <td><%= result_code_to_symbol(fin['final_result']) %></td>
           <td><%= fin['final_onair_right'] %></td>

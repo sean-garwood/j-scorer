@@ -20,12 +20,13 @@ class StatsControllerTest < ActionController::TestCase
     assert_response :success
   end
 
-  test 'should show ISO show dates on topic page' do
+  test 'should format dates on topic page' do
     # category_topics fixtures lack category_type, so link one here.
     CategoryTopic.create!(category: sixths(:jone), topic: topics(:highbrow))
     log_in_here(@user)
     get :topic, params: { topic: topics(:highbrow).name, play_types: 'all' }
     assert_select 'td', games(:victoria).show_date.iso8601
+    assert_select 'td', games(:victoria).date_played.in_time_zone.to_fs
   end
 
   test 'should get sample when not logged in' do
