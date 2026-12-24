@@ -18,14 +18,15 @@ class User < ApplicationRecord
   has_secure_password
   validates :password, presence: true, length: { minimum: 6 }, allow_nil: true
 
-  validates :shared_stats_name, uniqueness: { case_sensitive: false },
-                                allow_nil: true
-  # Checked only on change, so users with an older name can still save.
+  # The format is checked only on change, so users with an older name can
+  # still save.
   validates :shared_stats_name,
+            uniqueness: { case_sensitive: false },
             format: { with: /\A[\p{L}\p{M}\p{N} _-]+\z/,
                       message: 'can only contain letters, numbers, spaces, ' \
-                               'hyphens and underscores' },
-            allow_nil: true, if: :shared_stats_name_changed?
+                               'hyphens and underscores',
+                      if: :shared_stats_name_changed? },
+            allow_nil: true
 
   # Returns the hash digest of the given string.
   def self.digest(string)
