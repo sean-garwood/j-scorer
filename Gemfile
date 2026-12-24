@@ -51,7 +51,7 @@ end
 
 group :test do
   # System tests: drive headless Chrome
-  # Unreleased fix for Chrome 158+. TODO: Use the 3.41 release once it is out:
+  # Unreleased fix for Chrome 158+. TODO: Issue #140:
   # https://github.com/teamcapybara/capybara/issues/2879
   gem 'capybara', git: 'https://github.com/teamcapybara/capybara.git',
                   ref: '0a1a87bbcee0b1380e3aa547cabc062e35946fdb'

@@ -45,7 +45,7 @@ class GameSaveTest < ApplicationSystemTestCase
     execute_script(<<~JS)
       Storage.prototype.setItem = function() { throw new Error( "full" ); };
     JS
-    # Too big for the cookie fallback, which holds about 4 KB.
+    # Max cookie size ~= 4 KB
     big_topic = 'x' * 5000
     fill_in TOPIC_BOX, with: big_topic
     log_out_in_background
@@ -57,17 +57,16 @@ class GameSaveTest < ApplicationSystemTestCase
 
   private
 
-  # The save link has no href, so click_link does not find it.
+  # HACK: The save link has no href
   def click_save
     find('#save-link').click
   end
 
-  # Drops the session and remember cookies without leaving the page.
+  # Drops the session and cookies without leaving the page.
   def log_out_in_background
     page.driver.browser.manage.delete_all_cookies
   end
 
-  # Logs in on the page that a logged-out save leads to.
   def log_back_in
     assert_current_path login_path
     assert_text GamesController::SAVE_LOGGED_OUT_MESSAGE
