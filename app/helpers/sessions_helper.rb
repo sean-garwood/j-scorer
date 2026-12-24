@@ -8,6 +8,7 @@ module SessionsHelper
   # Remembers a user in a persistent session.
   # TODO: Make it so logging in from elsewhere doesn't change the remember
   # token, effectively logging the user out from anywhere else.
+  # see Issue #153
   def remember(user)
     user.remember
     set_remember_cookies(user, user.remember_token)
