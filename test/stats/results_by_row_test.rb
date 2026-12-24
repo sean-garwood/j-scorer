@@ -1,5 +1,4 @@
 require 'test_helper'
-require 'minitest/mock'
 
 class ResultsByRowTest < ActiveSupport::TestCase
   # Row n of each round has n daily doubles and 6 - n regular clues. All are
@@ -25,16 +24,15 @@ class ResultsByRowTest < ActiveSupport::TestCase
     assert_equal EXPECTED, counts(ResultsByRow.new(@user, ['regular'], '').stats)
   end
 
-  test 'does not depend on the order of the query rows' do
-    connection = ActiveRecord::Base.connection
-    original = connection.method(:select_all)
-    reversed = ->(*args) { original.call(*args).to_a.reverse }
-
-    stats = connection.stub(:select_all, reversed) do
-      ResultsByRow.new(@user, ['regular'], '').stats
+  test 'arranges query rows given in any order' do
+    rows = %w[RoundOneCategory RoundTwoCategory].product([1, 2, 3, 4, 5]).map do |type, n|
+      { 'round_type' => type, 'row_num' => n }
     end
+    expected = { round_one: [0] + rows.first(5), round_two: [0] + rows.last(5) }
 
-    assert_equal EXPECTED, counts(stats)
+    [rows, rows.reverse, rows.rotate(3), rows.sort_by { |r| r['row_num'] }].each do |given|
+      assert_equal expected, ResultsByRow.arrange(given)
+    end
   end
 
   private
