@@ -788,7 +788,9 @@ $( ".games-game" ).ready( function() {
   }
 
   // Leaves the page only if the current game can be loaded again afterward.
-  // Shows the message, if any, before leaving.
+  // Shows the message, if any, before leaving. If the game cannot be loaded
+  // again, stays on the page, where the game is still in memory, and warns the
+  // user not to leave or reload.
   function leaveKeepingGame( url, message ) {
     updateCookies();
     if ( JSON.stringify( getCookie( "game" ) ) ===
