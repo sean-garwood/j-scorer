@@ -1,15 +1,45 @@
 class RestoreFromBackupJob < ApplicationJob
   include ActiveJob::Status
 
+  MATCH_FIELDS = %i[show_date date_played play_type
+                    round_one_score round_two_score final_result].freeze
+
+  # Skips games that were in the account before the restore began. Games
+  # that match each other within the file are all restored.
   def perform(user, games)
+    existing = user.games.select(*MATCH_FIELDS).to_set { |game| match_key(game) }
+    skipped = 0
+    status.update(skipped: skipped)
     progress.total = games.count
     games.each do |game|
-      user.games.create!(parameterize_game(game))
+      attributes = parameterize_game(game)
+      # Game.new casts the file's strings to the types the database returns.
+      if existing.include?(match_key(Game.new(attributes.slice(*MATCH_FIELDS))))
+        # Update before progress, so the final progress has the final count.
+        status.update(skipped: skipped += 1)
+      else
+        user.games.create!(attributes)
+      end
       progress.increment
     end
   end
 
   private
+
+  def match_key(game)
+    if undated?(game)
+      return game.values_at(*MATCH_FIELDS.without(:date_played))
+    end
+
+    # The game page edits date_played to the minute, dropping any seconds.
+    [game.show_date, game.date_played.to_i / 60]
+  end
+
+  # Checks the year because a backup file shifts the placeholder set by
+  # Game#add_default_date_played: its UTC offset loses the seconds.
+  def undated?(game)
+    game.date_played.nil? || game.date_played.utc.year < 1
+  end
 
   def parameterize_game(game)
     { show_date: game[:show_date],
