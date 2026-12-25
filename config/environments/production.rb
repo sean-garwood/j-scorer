@@ -1,4 +1,4 @@
-require_relative '../../lib/block_insecure_probes'
+require Rails.root.join('lib/block_insecure_probes')
 
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.

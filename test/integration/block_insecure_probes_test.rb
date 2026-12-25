@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require 'test_helper'
-require_relative '../../lib/block_insecure_probes'
+require Rails.root.join('lib/block_insecure_probes')
 
 # force_ssl is off in tests, so build the part of the production stack at issue.
 class BlockInsecureProbesTest < ActiveSupport::TestCase
