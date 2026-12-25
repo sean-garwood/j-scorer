@@ -5,12 +5,23 @@ class ResultsByRow
 
   def initialize(user, play_types, filters)
     query = by_row_query(user, play_types, filters)
-    row_results = ActiveRecord::Base.connection.select_all(query).to_a
+    row_results = ActiveRecord::Base.with_connection do |connection|
+      connection.select_all(query).to_a
+    end
 
-    @stats = { round_one: [0] + row_results[0..4],
-               round_two: [0] + row_results[5..9] }
+    @stats = self.class.arrange(row_results)
 
     assign_colors
+  end
+
+  # Puts query rows, in any order, into row order within their rounds. UNION ALL
+  # doesn't guarantee an order. The leading 0 makes row n sit at index n.
+  def self.arrange(row_results)
+    rounds = row_results.sort_by { |row| row['row_num'] }
+                        .group_by { |row| row['round_type'] }
+
+    { round_one: [0] + rounds['RoundOneCategory'],
+      round_two: [0] + rounds['RoundTwoCategory'] }
   end
 
   private
@@ -32,6 +43,8 @@ class ResultsByRow
   def single_row_sql(row_num, round_type, user, play_types_list, other_filters)
     "
     SELECT
+      '#{round_type}' AS round_type,
+      #{row_num} AS row_num,
       q.right,
       q.wrong,
       q.pass,
