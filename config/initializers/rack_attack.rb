@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require Rails.root.join('lib/block_insecure_probes')
+
 #
 # Minimal Fail2Ban implementation based on what I have seen in the production logs.
 #
@@ -12,16 +14,9 @@ class Rack::Attack
   # If another caching service is added, declare the dependency here, e.g.:
   # Rack::Attack.cache.store = ActiveSupport::Cache::RedisCacheStore.new(url: ENV["REDIS_URL"])
 
-  PROBE_PATHS = %r{
-  \.(php|asp|aspx|jsp|cgi|zip|sql|tar|gz|tgz|bak|7z|rar)\z |
-    /wp-                       |
-    /\.env                     |
-    /\.git
-  }xi
-
   blocklist('Non-rails, wordpress, secrets') do |req|
     Rack::Attack::Fail2Ban.filter("probe:#{req.ip}", maxretry: 1, findtime: 10.minutes, bantime: 1.hour) do
-      PROBE_PATHS.match?(req.path)
+      BlockInsecureProbes::PATHS.match?(req.path)
     end
   end
 

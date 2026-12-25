@@ -1,3 +1,5 @@
+require Rails.root.join('lib/block_insecure_probes')
+
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 
@@ -42,6 +44,7 @@ Rails.application.configure do
 
   # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
   config.force_ssl = true
+  config.middleware.insert_before ActionDispatch::SSL, BlockInsecureProbes
 
   # Log to STDOUT by default
   config.logger = ActiveSupport::Logger.new(STDOUT)
