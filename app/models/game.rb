@@ -1,4 +1,10 @@
 class Game < ApplicationRecord
+  # The app changes topics only while it saves or destroys a game. This lock
+  # makes those writes take turns for each user. Otherwise one request could
+  # delete or create a topic that another request is about to use.
+  before_save :lock_user
+  before_destroy :lock_user # Declare before the `dependent: :destroy` callbacks.
+
   belongs_to :user, inverse_of: :games, touch: true
   has_many :sixths, inverse_of: :game, dependent: :destroy
   has_one :final, inverse_of: :game, dependent: :destroy
@@ -23,6 +29,11 @@ class Game < ApplicationRecord
 
   after_save :set_dd_results
   after_save :set_clues_right_and_wrong
+
+  # These run after every category is saved, so a topic that moves between
+  # categories is kept. Destroying a user destroys the topics anyway.
+  after_save :delete_orphaned_topics
+  after_destroy :delete_orphaned_topics, unless: :destroyed_by_association
 
   default_values show_date:   -> { Time.zone.today },
                  date_played: -> { Time.zone.now }
@@ -61,6 +72,14 @@ class Game < ApplicationRecord
   end
 
   private
+
+  def lock_user
+    User.lock.where(id: user_id).pick(:id)
+  end
+
+  def delete_orphaned_topics
+    Topic.orphaned.where(user_id:).delete_all
+  end
 
   def all_dd_results
     [dd1_result, dd2a_result, dd2b_result]

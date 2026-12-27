@@ -55,11 +55,29 @@ class OrphanedTopicsTest < ActionDispatch::IntegrationTest
     game = create_game(topics_string: 'Dropped, Shared, Kept')
     create_game(topics_string: 'Shared')
     kept = @user.topics.find_by!(name: 'Kept')
-    game.reload.sixths.first.update!(topics_string: 'Kept, Added')
+    update_topics(game, 'Kept, Added')
 
     assert_equal %w[Added Kept Shared],
                  names_among('Dropped', 'Shared', 'Kept', 'Added')
     assert Topic.exists?(kept.id)
+  end
+
+  test 'saving a game deletes orphans that already exist' do
+    @user.topics.create!(name: 'Orphan')
+    others = users(:steve).topics.create!(name: 'Orphan')
+    create_game(topics_string: 'Used')
+
+    assert_equal ['Used'], names_among('Orphan', 'Used')
+    assert Topic.exists?(others.id)
+  end
+
+  test 'saving or destroying a game deletes its orphans in one statement' do
+    game = create_game(topics_string: 'One, Two, Three', final_topics: 'Four')
+    [-> { update_topics(game, 'Five, Six') }, -> { game.destroy }].each do |write|
+      deletes = capture_sql(&write).grep(/DELETE FROM "topics"/)
+      assert_equal 1, deletes.size
+    end
+    assert_empty names_among('One', 'Two', 'Three', 'Four', 'Five', 'Six')
   end
 
   test 'a topic that moves between categories in one save is kept' do
@@ -94,6 +112,11 @@ class OrphanedTopicsTest < ActionDispatch::IntegrationTest
                             topics_string: }],
       final_attributes: { topics_string: final_topics }
     )
+  end
+
+  def update_topics(game, topics_string)
+    sixth_id = game.reload.sixths.first.id
+    game.update!(sixths_attributes: [{ id: sixth_id, topics_string: }])
   end
 
   def names_among(*names)
