@@ -13,11 +13,12 @@ module Topicable
   def update_topics!
     topics_array = []
     topic_names_array.each do |topic_name|
-      topic = game.user.topics.where('lower(name) = ?', topic_name.downcase)
+      topic = game.user.topics.where('lower(name) = lower(?)', topic_name)
                   .first_or_create(name: topic_name)
       topics_array << topic if topic.valid?
     end
-    self.topics = topics_array
+    # Postgres can match two names that differ after Ruby's downcase.
+    self.topics = topics_array.uniq
   end
 
   def topic_names_array

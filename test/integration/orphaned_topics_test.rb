@@ -80,6 +80,18 @@ class OrphanedTopicsTest < ActionDispatch::IntegrationTest
     assert_empty names_among('One', 'Two', 'Three', 'Four', 'Five', 'Six')
   end
 
+  # Ruby downcases İ to two characters, and Postgres to one.
+  test 'a topic that Ruby and Postgres downcase differently is kept' do
+    game = create_game(topics_string: 'İstanbul')
+    topic = @user.topics.find_by!(name: 'İstanbul')
+    update_topics(game, 'İstanbul, istanbul')
+
+    assert_equal [topic], game.reload.sixths.first.topics.to_a
+    log_in_here(@user)
+    get topic_path('İstanbul')
+    assert_response :success
+  end
+
   test 'a topic that moves between categories in one save is kept' do
     game = create_game(topics_string: 'Mover')
     topic = @user.topics.find_by!(name: 'Mover')

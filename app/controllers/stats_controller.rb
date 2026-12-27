@@ -87,8 +87,8 @@ class StatsController < ApplicationController
   private
 
   def find_and_render_topic
-    @topic = Topic.find_by('LOWER(name) = ? AND user_id = ?',
-                           params[:topic].downcase, @user.id)
+    @topic = Topic.find_by('LOWER(name) = LOWER(?) AND user_id = ?',
+                           params[:topic], @user.id)
     render plain: 'Topic not found', status: :not_found and return if @topic.nil?
 
     set_play_types
