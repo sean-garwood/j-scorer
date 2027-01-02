@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  # No branch filter, so PRs stacked on another PR's branch run too.
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  brakeman:
+    # Matches the heroku-22 stack in app.json. Change them together.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Reads .ruby-version and installs the Gemfile.
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      # Not bin/brakeman: its --ensure-latest fails whenever Brakeman has a
+      # newer release than Gemfile.lock.
+      - name: Run Brakeman
+        run: bundle exec brakeman --no-pager
+
+  production:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    env:
+      RAILS_ENV: production
+      SECRET_KEY_BASE_DUMMY: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Check that production boots
+        run: bin/rails deploy:check
+
+      - name: Precompile assets
+        run: bin/rails assets:precompile
+
+  test:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        # Matches the Postgres version in app.json.
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      RAILS_ENV: test
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/j-scorer_test
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Create the database
+        run: bin/rails db:create db:schema:load
+
+      - name: Run tests
+        run: bin/rails test
+
+      # The runner image includes Chrome.
+      - name: Run system tests
+        run: bin/rails test:system
