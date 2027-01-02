@@ -26,25 +26,25 @@
     {
       "warning_type": "SQL Injection",
       "warning_code": 0,
-      "fingerprint": "466b96baa3f83d5f790035efee449dd1fe4daf321bd8001f5bb70d9ad66079e4",
+      "fingerprint": "b6e90bbfdcf04ddc2fd5a270bcfa36647f488e0fbf9ff447349f0b8ff392ad3a",
       "check_name": "SQL",
       "message": "Possible SQL injection",
       "file": "app/stats/filtered_user_games.rb",
-      "line": 66,
+      "line": 65,
       "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
-      "code": "user.games.where(\"#{\"play_type IN (#{play_types.map do\n \"'#{x}'\"\n end.join(\", \")})\"}#{User.filter_sql(filters, \"\")}\")",
+      "code": "user.games.where(:play_type => play_types).where(\"TRUE#{User.filter_sql(filters, \"\")}\")",
       "render_path": null,
       "location": {
         "type": "method",
         "class": "FilteredUserGames",
         "method": "filter_games"
       },
-      "user_input": "play_types.map do\n \"'#{x}'\"\n end.join(\", \")",
-      "confidence": "Weak",
+      "user_input": "User.filter_sql(filters, \"\")",
+      "confidence": "Medium",
       "cwe_id": [
         89
       ],
-      "note": "`StatsController#set_play_types` only keeps types in `VALID_TYPE_INPUTS`, and `FilterSqlGenerator` sanitizes the other filters."
+      "note": "`FilterSqlGenerator` parses or looks up every filter value. None reach the SQL as given."
     },
     {
       "warning_type": "HTTP Verb Confusion",

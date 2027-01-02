@@ -10,6 +10,8 @@ debut:
   dd1_result: 0
   dd2a_result: 0
   dd2b_result: 0
+  clues_right: 0
+  clues_wrong: 0
   rerun: false
   game_id: '1984-09-10'
 
@@ -23,6 +25,8 @@ two:
   dd1_result: 0
   dd2a_result: 0
   dd2b_result: 0
+  clues_right: 0
+  clues_wrong: 0
   rerun: false
   game_id: '1984-09-11'
 
@@ -36,6 +40,8 @@ most_recent:
   dd1_result: 0
   dd2a_result: 0
   dd2b_result: 0
+  clues_right: 0
+  clues_wrong: 0
   rerun: false
   game_id: '2005-05-25'
 
@@ -50,8 +56,26 @@ victoria:
   dd1_result: 0
   dd2a_result: 0
   dd2b_result: 0
+  clues_right: 0
+  clues_wrong: 0
   rerun: false
   game_id: '2005-09-19'
+
+kids:
+  user: dave
+  show_date: 1999-09-20
+  date_played: 1999-09-20 19:30:00
+  play_type: kids
+  round_one_score: 0
+  round_two_score: 0
+  final_result: 0
+  dd1_result: 0
+  dd2a_result: 0
+  dd2b_result: 0
+  clues_right: 0
+  clues_wrong: 0
+  rerun: false
+  game_id: '1999-09-20'
 
 steve:
   user: steve
@@ -63,5 +87,7 @@ steve:
   dd1_result: 0
   dd2a_result: 0
   dd2b_result: 0
+  clues_right: 0
+  clues_wrong: 0
   rerun: false
   game_id: '1964-03-30'
