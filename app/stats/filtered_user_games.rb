@@ -61,9 +61,8 @@ class FilteredUserGames
 
   def filter_games
     filter_sql = User.filter_sql(@filters, '')
-    play_type_sql = 'play_type IN '\
-                 "(#{@play_types.map { |x| "'#{x}'" }.join(', ')})"
-    @games = @games.where("#{play_type_sql}#{filter_sql}")
+    @games = @games.where(play_type: @play_types)
+                   .where("TRUE#{filter_sql}")
   end
 
   def order_games(sort_order_string)
