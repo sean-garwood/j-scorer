@@ -94,6 +94,14 @@ class StatsControllerTest < ActionController::TestCase
     assert_includes response.body, @user.email
   end
 
+  test 'should list games of the chosen play types' do
+    { 'regular,kids' => 5, 'kids' => 1, 'not_a_type' => 0 }.each do |types, count|
+      get :sample_games, params: { play_types: types, rerun_status: 'all' }, xhr: true
+      assert_response :success, types
+      assert_select '#gameTable tbody tr', { count: count }, types
+    end
+  end
+
   test 'should redirect topic when not logged in' do
     get :topic, params: { topic: 'InQuotes' }
     assert_not flash.empty?

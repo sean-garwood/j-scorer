@@ -6,10 +6,7 @@ class FilteredUserGamesTest < ActiveSupport::TestCase
   end
 
   test 'returns only games of the given play types' do
-    game = @user.games.first
-    game.update_columns(play_type: 'kids')
-
-    assert_equal [game.id], game_ids(['kids'])
+    assert_equal [games(:kids).id], game_ids(['kids'])
     assert_equal @user.games.ids.sort, game_ids(%w[regular kids])
   end
 
