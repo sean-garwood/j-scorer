@@ -22,6 +22,52 @@
         22
       ],
       "note": "path comes from `CreateBackupJob.path_for`."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "466b96baa3f83d5f790035efee449dd1fe4daf321bd8001f5bb70d9ad66079e4",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/stats/filtered_user_games.rb",
+      "line": 66,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "user.games.where(\"#{\"play_type IN (#{play_types.map do\n \"'#{x}'\"\n end.join(\", \")})\"}#{User.filter_sql(filters, \"\")}\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "FilteredUserGames",
+        "method": "filter_games"
+      },
+      "user_input": "play_types.map do\n \"'#{x}'\"\n end.join(\", \")",
+      "confidence": "Weak",
+      "cwe_id": [
+        89
+      ],
+      "note": "`StatsController#set_play_types` only keeps types in `VALID_TYPE_INPUTS`, and `FilterSqlGenerator` sanitizes the other filters."
+    },
+    {
+      "warning_type": "HTTP Verb Confusion",
+      "warning_code": 118,
+      "fingerprint": "95e4df712d56c88643c67d4c37524610855f1409f5159ca6cad07fcdc08d20ad",
+      "check_name": "VerbConfusion",
+      "message": "Potential HTTP verb confusion. `HEAD` is routed like `GET` but `request.get?` will return `false`",
+      "file": "app/helpers/sessions_helper.rb",
+      "line": 60,
+      "link": "https://brakemanscanner.org/docs/warning_types/http_verb_confusion/",
+      "code": "session[:forwarding_url] = request.url if request.get?",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "SessionsHelper",
+        "method": "store_location"
+      },
+      "user_input": "request.get?",
+      "confidence": "Weak",
+      "cwe_id": [
+        352
+      ],
+      "note": "Skipping HEAD is intended: only a GET URL is stored for friendly forwarding."
     }
   ],
   "brakeman_version": "8.1.1"
