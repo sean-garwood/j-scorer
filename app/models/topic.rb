@@ -25,6 +25,9 @@ class Topic < ApplicationRecord
            source:      :category,
            source_type: 'Final'
 
+  scope :orphaned, -> { where.missing(:category_topics) }
+  scope :in_use, -> { where(id: CategoryTopic.select(:topic_id)) }
+
   validates :user_id, presence: true
 
   validates :name,
